@@ -292,7 +292,7 @@ function evaluate(sc, sm) {
   const smokes = sm ? [sm] : [];
   const issues = [];
   // 1) 挡住三号架枪：原本三号看得到的敌人，烟落下后看不到了
-  const allyBlocked = sc.enemies.filter(e => sees(sc.t3, e, sc.boxes, []) && !sees(sc.t3, e, sc.boxes, smokes));
+  const allyBlocked = sc.t3 ? sc.enemies.filter(e => sees(sc.t3, e, sc.boxes, []) && !sees(sc.t3, e, sc.boxes, smokes)) : [];
   if (allyBlocked.length) issues.push('ally');
   // 2) 给敌人掩护：烟在掩体的敌方一侧，或烟罩住了敌人的前压路线（离救人点较远的那段）
   let cover = false;
@@ -595,11 +595,10 @@ const N3 = {
 const N4 = {
   id: 'n4', kind: 'place', tag: '双倒', theme: 'yard',
   title: '集装箱过道：两个队友都倒了',
-  side3: '右后',
   brief: [
-    '两个队友都倒了：一个倒在过道口的箱子边（离你近），一个倒在过道中间（离你远，周围没有掩体）。',
+    '三人小队里，两名队友都倒了。只剩你能行动，没人架枪。',
+    '一名队友倒在过道口的箱子边，另一名倒在过道中间。',
     '敌人：过道北头一个，左上集装箱后一个，右上集装箱后一个。',
-    '三号在你右后方，枪口顺着过道盯北头。',
     '你躲在左边集装箱的南头后面。'
   ],
   ask: '第一步：第一颗烟封在哪？',
@@ -611,7 +610,7 @@ const N4 = {
     { x: 190, y: 600, w: 180, h: 56, kind: 'cont', color: '#3f6b73' },
     { x: 432, y: 440, w: 58, h: 40 }, { x: 250, y: 370, w: 50, h: 44 }, { x: 700, y: 430, w: 50, h: 44 }, { x: 680, y: 600, w: 56, h: 44 }
   ],
-  medic: P(398, 512), downed: { torso: P(452, 500), legs: P(500, 512) }, t3: P(560, 600),
+  medic: P(398, 512), downed: { torso: P(452, 500), legs: P(500, 512) },
   downed2: { torso: P(500, 330), legs: P(532, 352) },
   protect: [P(452, 500), P(476, 506), P(500, 512)],
   anchor: P(440, 506), anchorR: 40,
@@ -625,17 +624,16 @@ const N4 = {
   labels: [['过道', 500, 230]],
   squadRoutes: [[[500, 124], [500, 420], [520, 486]], [[236, 220], [280, 470], [360, 548]], [[786, 218], [720, 500], [610, 540]]],
   follow: {
-    ask: '第二步：近的这个扶起来了，过道里还躺着一个，怎么办？',
+    ask: '第二步：烟已经展开，两名队友都还倒着。接下来怎么办？',
     options: [
-      { t: '让扶起来的队友先帮忙看住过道，我再往过道里封第二颗烟，把里面那个背出来扶', ok: true, play: 'two_ok', why: '多一把枪就多一份安全：刚扶起来的人先帮你看住过道口，你再用第二颗烟去救远的。远的在过道中间没掩体，烟罩住他以后背出来再扶。' },
-      { t: '马上冲进过道，原地扶第二个', ok: false, play: 'two_rush', why: '过道里没掩体，正对北头的敌人，没有烟、没人掩护就进去等于第三个倒。' },
-      { t: '一颗烟扔在两个人中间，来回跑着一起扶', ok: false, play: 'two_mid', why: '一次只能扶一个人。烟扔在中间哪个都罩不严，扶第一个的时候第二个一直在挨打，你也露着。' }
+      { t: '先扶近处的队友，等他接应，再用第二颗烟把远处的队友背回来扶', ok: true, play: 'two_ok', why: '两名队友倒地时，只有你能行动。近处的队友被扶起后，才有人能接应你去救第二个人。' },
+      { t: '先去过道中间，原地扶远处的队友', ok: false, play: 'two_rush', why: '近处的队友还没起来，没人能接应你。第一颗烟也没罩住过道中间的队友。' },
+      { t: '只靠第一颗烟，自己在两人之间来回跑着扶', ok: false, play: 'two_mid', why: '第一颗烟只罩住了近处的队友。你来回跑的时候，两名队友都还没起来，没人能帮忙。' }
     ]
   },
   msgs: {
-    ok: '先救近的：烟罩住了箱子边的这个和你自己。过道里那个先不管——先把近的扶起来，多一个人帮你看住过道。',
-    ally: '烟落进了过道，把三号盯北头的枪线封死了。过道里的烟也挡住了三号，敌人能顺着过道直接压下来。',
-    cover: '烟落进了过道里 / 敌人那边：这时候先去救过道里远的那个，等于跑进敌人的枪口；过道里的烟还会挡住三号、掩护敌人推过来。双倒的时候先救离掩体近的。',
+    ok: '第一颗烟罩住了箱子边的队友。此时只有你能行动。',
+    cover: '这颗烟遮住了敌人靠近的路线。两名队友都倒着，没人能帮你看住过道。',
     exposed: '离你近的那个队友腿还露着，没被烟罩住。双倒先救近的、在掩体边的那个，烟就罩在他身上。'
   }
 };
@@ -918,7 +916,7 @@ function ground(s){
 }
 
 function cone(a,enemies){
- if(!enemies.length)return '';
+ if(!a||!enemies.length)return '';
  const angles=enemies.map(e=>Math.atan2(e.y-a.y,e.x-a.x)).sort((a,b)=>a-b), tau=2*Math.PI;
  let gap=-1,start=0;
  angles.forEach((v,i)=>{let next=angles[i+1]??angles[0]+tau;if(next-v>gap){gap=next-v;start=next}});
@@ -940,7 +938,7 @@ function visibility(s,smokes){
  };
  for(const e of s.enemies){
   for(const p of targets)ray(e,p,'#e2372b',true);
-  ray(s.t3,e,'#0864c6',false)
+  if(s.t3)ray(s.t3,e,'#0864c6',false)
  }
  return g
 }
@@ -977,11 +975,11 @@ function frame(s,f,hints=false){
  const {medic,t3,enemies,dead,team,smokes}=f, mirror=s.id==='s1m';
  const live=enemies.filter((_,i)=>!dead[i]);
  let svg='',tags='';
- const origins=hints?[...s.enemies,s.t3].map((p,i)=>{
+ const origins=hints?[...s.enemies,s.t3].filter(Boolean).map((p,i)=>{
    const friend=i===s.enemies.length;
    return dist(p,friend?t3:enemies[i])>25?circle(p,12,friend?'#357ace':'#bd3226',stroke('#fff2d8',2,'stroke-dasharray="3 3" opacity=".62"')):''
  }).join(''):'';
- $('geometry').innerHTML=(!f.t3Gone?cone(t3,live):'')+(hints?visibility(s,smokes)+origins:'');
+ $('geometry').innerHTML=cone(t3,live)+(hints?visibility(s,smokes)+origins:'');
  svg+=smokes.map(cloud).join('')+f.fx;
  enemies.forEach((e,i)=>{
    const out=dead[i],alpha=!out&&smokes.some(sm=>dist(e,sm)<SMOKE_R)?.55:1;
@@ -1005,7 +1003,7 @@ function frame(s,f,hints=false){
      tags+=label(out?'已倒':name,pos,out?'fade':'red');
    }
  });
- if(!f.t3Gone){
+ if(t3){
    const target=f.aim||live[1]||live[0]||add(t3,0,-1);
    const tip=mix(t3,target,32/Math.max(1,dist(t3,target)));
    svg+=line(t3,tip,'#102b43',9,'stroke-linecap="round"')+line(t3,tip,C.blue,4,'stroke-linecap="round"')+iconUnit(t3,C.blue,'3');
@@ -1015,7 +1013,6 @@ function frame(s,f,hints=false){
    if(s.id==='n5')pos=add(t3,91,0);
    if(s.id==='n6')pos=add(t3,74,34);
    if(s.id==='s2'||(narrow.matches&&['s1a','s1b'].includes(s.id)))pos=add(t3,85,0);
-   if(s.id==='n4')pos=add(t3,99,0);
    if(s.id==='n5'&&dist(t3,s.t3)>6)pos=add(t3,-99,0);
    tags+=label('三号 · 架枪',pos,'blue')
  }
@@ -1030,7 +1027,7 @@ function frame(s,f,hints=false){
    const o=teamOffset(s,i,p,mirror);
    let pos=add(p,o.x,o.y);
    if(s.path&&dist(p,s.revived)>5)pos=add(p,28,-40);
-   if(s.id==='n4'&&i===0&&!t.legs&&!t.bad)pos=add(p,71,-20);
+   if(s.id==='n4'&&i===0&&!t.legs&&!t.bad)pos=add(p,85,-20);
    if(s.id==='n4'&&i===1&&p.y>445)pos=add(p,0,62);
    if(s.id==='s1b'&&dist(p,s.revived)<6)pos=add(p,74,-18);
    if(s.id==='s1b'&&p.y>578)pos=add(p,4,-39);
@@ -1051,6 +1048,7 @@ function frame(s,f,hints=false){
 function sceneFrame(s){
  const team=[];
  for(const d of [s.downed,s.downed2])if(d)team.push({p:d.torso,legs:d.legs,name:team.length?'倒地队友 2':'倒地队友'});
+ if(s.downed2){team[0].name='倒地队友 · 近';team[1].name='倒地队友 · 远'}
  if(s.revived)team.push({p:s.revived,name:s.rlabel||'刚扶起'});
  return {medic:s.medic, t3:s.t3, enemies:[...s.enemies,...(s.edowned||[])], dead:s.enemies.map(()=>false).concat((s.edowned||[]).map(()=>true)),smokes:[],team,fx:'',top:'',caption:''}
 }
@@ -1142,7 +1140,7 @@ function makeReplay(s,sm,result,option){
      if(t<until)s.enemies.forEach((e,i)=>burst(s,f,e,target,t-i*100))
    };
    const guard=(e,start=0,end=run-250,origin=f.t3)=>{
-     if(t>start&&t<end){if(origin===f.t3)f.aim=e;burst(s,f,origin,e,t-start,true)}
+     if(origin&&t>start&&t<end){if(origin===f.t3)f.aim=e;burst(s,f,origin,e,t-start,true)}
    };
    function lose(both=true){one.bad=true;f.lost=both}
    function routeFailure(){
@@ -1216,7 +1214,10 @@ function makeReplay(s,sm,result,option){
    }
    case 'two_ok':{
      revive(one,span(0,1040));
-     guard(s.enemies[0],1040,3650,one.p);
+     if(!one.legs&&t<4270){
+       one.name='队友接应';
+       guard(s.enemies[0],1040,3650,one.p);
+     }
      const far={...s.downed2.torso,r:SMOKE_R};
      spread(f,far,t-1040,s.medic);
      const go=[s.medic,P(524,514),P(514,384),P(515,352)];
@@ -1227,8 +1228,8 @@ function makeReplay(s,sm,result,option){
    }
    case 'two_rush':case 'two_mid':{
      const mid=kind==='two_mid';
-     if(mid)f.smokes=[{...mix(one.p,two.p,.5),r:SMOKE_R}];
-     f.medic=at([s.medic,P(504,507),add(two.p,10,28)],0,2130);
+     if(mid&&t<700)revive(one,span(0,1300));
+     f.medic=at([s.medic,P(504,507),add(two.p,10,28)],mid?700:0,2130);
      if(t<2450)burst(s,f,s.enemies[0],f.medic,t-800);
      f.lost=t>2000;f.caption=t<2000?'进入过道':'蜂医在过道里倒下';break
    }
@@ -1339,7 +1340,9 @@ function infoBars(){
    let fail=flags.includes(key);
    return `<div class="indicator"><span>${title}</span><b class="${fail?'fail':'mint'}">${icon(fail?'close':'check')}${fail?no:yes}</b></div>`
  };
- return '<div class="indicators">'+row('exposed',s.path?(s.pathLabel?.[0]||'转移路线'):'救人点','罩住了','暴露')+row('ally','三号枪线','通畅','被挡')+row('cover','敌人前压路线','在三号眼里','被烟遮住')+'</div>'
+ const support=s.t3?row('ally','三号枪线','通畅','被挡'):'<div class="indicator"><span>开局可行动</span><b>仅蜂医 · 1 / 3</b></div>';
+ const protectedArea=s.path?(s.pathLabel?.[0]||'转移路线'):s.downed2?'近处救人点':'救人点';
+ return '<div class="indicators">'+row('exposed',protectedArea,s.downed2?'未暴露':'罩住了','暴露')+support+row('cover','敌人前压路线',s.t3?'在三号眼里':'未被烟遮住','被烟遮住')+'</div>'
 }
 function actions(ok,choice=false){
  let buttons=button('retry',choice?'重新作答':'再扔一次','reset');
