@@ -59,6 +59,12 @@ body:has(.large){overflow:hidden}
 .location,.hud,#toast{position:absolute;background:#211e18ed;border:1px solid #ffffff2e;backdrop-filter:blur(6px);border-radius:7px;color:#fff7e9}
 .location{top:18px;left:18px;gap:8px;font-weight:600;font-size:.875rem;padding:8px 13px;letter-spacing:.08em;pointer-events:none}
 .location .icon{color:#e3d3ae}
+#stock{position:absolute;top:18px;left:18px;display:flex;align-items:center;gap:8px;color:#fff7e9;padding:9px 12px;background:#201e19f2;border-radius:7px;font-size:.9375rem;font-weight:700;pointer-events:none}
+#stock i{height:16px;width:9px;border:1px solid #827960;border-radius:2px}
+#stock i.full{background:var(--teal);border-color:#a3ffea}
+#board:has(#stock:not([hidden])) .location{display:none}
+#board:has(#stock:not([hidden])) #toast{bottom:4%}
+@media(max-width:620px){#stock{top:9px;left:9px;padding:7px 9px;gap:6px;font-size:.875rem}}
 .hud{bottom:17px;font-size:.875rem;font-weight:500;box-shadow:0 2px 5px #24140020}
 #hint{left:18px;padding:8px 14px}
 #hint i{margin-left:4px;width:32px;height:18px;border-radius:12px;background:#70695b;display:flex;padding:3px}
@@ -196,6 +202,7 @@ dialog .dot{margin:0 4px}
         <defs id="paint"></defs><g id="ground"></g><g id="geometry"></g><g id="action"></g><g id="preview"></g>
       </svg>
       <div class="location"><svg class="icon"><use href="#map"/></svg><span id="area"></span></div>
+      <div id="stock" hidden aria-live="polite"><svg class="icon" viewBox="0 0 24 24"><path d="M5 19a4 4 0 0 1 0-8 6.5 6.5 0 0 1 13-.5A4.3 4.3 0 1 1 18 19Z"/></svg><span id="count"></span><i></i><i></i></div>
       <svg class="compass" viewBox="0 0 54 70" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="27" cy="41" r="20"/><circle cx="27" cy="41" r="17" stroke-dasharray="1 3.45" stroke-width="3"/><path d="M2 41h7m36 0h7M27 58v8"/></g><text x="27" y="13" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor">N</text><path fill="currentColor" d="M27 17 37 55 27 47 17 55Z"/><path fill="#f5e6c9" d="M27 23v22l7 6Z"/></svg>
       <button class="hud" id="hint" role="switch" aria-checked="false"><svg class="icon"><use href="#eye"/></svg>显示视线提示<i></i></button>
       <button class="hud" id="expandMap" aria-label="放大地图" title="放大地图"><svg class="icon"><use href="#expand"/></svg></button>
@@ -206,7 +213,7 @@ dialog .dot{margin:0 4px}
   </div>
   <section class="manual" id="rules">
     <h2><svg class="icon"><use href="#book"/></svg>封烟十二条</h2>
-    <ol><li><b>烟封在救人的点上</b>：人倒在你脚下就封脚下掩体后；人倒在空地上就罩在他身上，进烟把人背回掩体后再扶，别在平地上原地扶。</li><li><b>烟在掩体的我方一侧</b>：掩体前面、大平地上的烟，是给敌人前压用的。</li><li><b>先看架枪队友在哪</b>：他的枪线上不能有烟。不是死记"左边不能封"，三号换到右后，右边就不能封。</li><li><b>烟先到，人后到</b>：先封烟，等烟完全展开再开扶。</li><li><b>烟要新鲜才开扶</b>：开扶前看剩余时间，不够就在原位先补一颗。</li><li><b>敌人看不到时，封不封都行</b>：队友整个倒在掩体后时，可以直接扶，也可以脚下补一颗保险烟；只是别往外、往敌人方向封。</li><li><b>敌人贴脸先打架</b>：近距离对面会直接穿烟贴脸，先和架枪队友把人打退再扶。</li><li><b>转移的烟封在要走的空地上</b>：人从烟里走，别穿过架枪队友的枪线。</li><li><b>双倒先救近的</b>：先救在掩体边、离你近的那个，扶起来多一把枪帮你看着，再用第二颗烟把远的背出来扶。</li><li><b>撤退：残血先走，架枪断后</b>：烟封在要穿过的空地上，最弱的先走，你跟着，架枪的人最后边打边撤。</li><li><b>进攻：烟一起来就推</b>：对面掉人、残血只是几秒钟的窗口；进攻烟封在对面看你冲锋的那段路上，别挡自己人的枪线。</li><li><b>有高低差时，矮掩体不算掩体</b>：楼上、楼顶、高台的人看得到箱子和矮墙后面，只有墙、柱子和烟挡得住。</li></ol>
+    <ol><li><b>烟封在救人的点上</b>：人倒在你脚下就封脚下掩体后；人倒在空地上就罩在他身上，进烟把人背回掩体后再扶，别在平地上原地扶。</li><li><b>烟在掩体的我方一侧</b>：掩体前面、大平地上的烟，是给敌人前压用的。</li><li><b>先看架枪队友在哪</b>：他的枪线上不能有烟。不是死记"左边不能封"，三号换到右后，右边就不能封。</li><li><b>烟先到，人后到</b>：先封烟，等烟完全展开再开扶。</li><li><b>烟要新鲜才开扶</b>：开扶前看剩余时间，不够就在原位先补一颗。</li><li><b>敌人看不到时，封不封都行</b>：队友整个倒在掩体后时，可以直接扶，也可以脚下补一颗保险烟；只是别往外、往敌人方向封。</li><li><b>敌人贴脸先打架</b>：近距离对面会直接穿烟贴脸，先和架枪队友把人打退再扶。</li><li><b>转移的烟封在要走的空地上</b>：人从烟里走，别穿过架枪队友的枪线。</li><li><b>双倒只剩你一人</b>：开局有两颗烟。左右两名敌人会同时逼近，近处的队友被扶起后才能接应你。两次落点都由你选择。</li><li><b>撤退：残血先走，架枪断后</b>：烟封在要穿过的空地上，最弱的先走，你跟着，架枪的人最后边打边撤。</li><li><b>进攻：烟一起来就推</b>：对面掉人、残血只是几秒钟的窗口；进攻烟封在对面看你冲锋的那段路上，别挡自己人的枪线。</li><li><b>有高低差时，矮掩体不算掩体</b>：楼上、楼顶、高台的人看得到箱子和矮墙后面，只有墙、柱子和烟挡得住。</li></ol>
   </section>
   <footer><span>玩家自制练习 · 仅模拟游戏内视野和判定</span><button id="resetScore"><svg class="icon"><use href="#reset"/></svg>重置首答记录</button></footer>
 </main>
@@ -305,7 +312,8 @@ function evaluate(sc, sm) {
   const vis = sc.protect.filter(p => canHit(sc, p, smokes));
   const anchorOk = !!(sm && sc.anchor && dist(sm, sc.anchor) <= sc.anchorR);
   const tol = sc.tolFrac ? Math.ceil(sc.tolFrac * sc.protect.length) : (sc.tolerance || 0);
-  if (vis.length > tol && !anchorOk) issues.push('exposed');
+  const rushGap = sc.rush && [sc.medic,sc.downed.torso,sc.downed.legs].some(p=>!hiddenBy(p,smokes));
+  if (rushGap || (vis.length > tol && !anchorOk)) issues.push('exposed');
   return { issues, allyBlocked, vis, ok: issues.length === 0 };
 }
 
@@ -591,19 +599,28 @@ const N3 = {
   }
 };
 
-// 双倒 · 集装箱过道
+// 双倒 · 两条移动路线共用地图和回放坐标。
+const rushPaths = lanes([
+  [[236,220],[226,324],[218,439],[265,503],[327,519],[365,516]],
+  [[786,218],[743,302],[670,385],[662,506],[589,543],[520,549],[438,534]]
+]);
+function evaluateLastSmoke(sc,smoke){
+  const far=sc.downed2;
+  return !!smoke && [far.torso,far.legs].every(p=>hiddenBy(p,[smoke]));
+}
 const N4 = {
   id: 'n4', kind: 'place', tag: '双倒', theme: 'yard',
-  title: '集装箱过道：两个队友都倒了',
+  title: '队友双倒，左右同时有人冲来',
+  stock: 2, rush: rushPaths, lastTarget: P(514,340),
   brief: [
     '三人小队里，两名队友都倒了。只剩你能行动，没人架枪。',
     '一名队友倒在过道口的箱子边，另一名倒在过道中间。',
-    '敌人：过道北头一个，左上集装箱后一个，右上集装箱后一个。',
-    '你躲在左边集装箱的南头后面。'
+    '左右两名敌人正沿红色虚线冲向你，过道北头还有一人。',
+    '开局有两颗烟，两次落点都要自己选。做选择时回放会暂停。'
   ],
   ask: '第一步：第一颗烟封在哪？',
-  enemies: [P(500, 124), P(236, 220), P(786, 218)],
-  elabels: [['敌', 500, 96], ['敌', 236, 192], ['敌', 786, 190]],
+  enemies: [P(500, 124), rushPaths[0][0], rushPaths[1][0]],
+  elabels: [['敌', 500, 96], ['左路', 236, 192], ['右路', 786, 190]],
   boxes: [
     { x: 190, y: 96, w: 210, h: 56, kind: 'cont', color: '#8a4b3a' }, { x: 600, y: 96, w: 210, h: 56, kind: 'cont', color: '#3f6b73' },
     { x: 360, y: 250, w: 60, h: 230, kind: 'cont', color: '#6b7a3f' }, { x: 580, y: 250, w: 60, h: 250, kind: 'cont', color: '#8a4b3a' },
@@ -615,26 +632,22 @@ const N4 = {
   protect: [P(452, 500), P(476, 506), P(500, 512)],
   anchor: P(440, 506), anchorR: 40,
   danger: [{ x: 420, y: 150, w: 160, h: 240 }],
-  lanes: lanes([
-    [[500, 134], [500, 420], [520, 500]],
-    [[236, 230], [270, 480], [350, 560]],
-    [[786, 228], [720, 520], [620, 560]]
-  ]),
-  ideal: P(470, 506), pushLane: 1,
+  lanes: [[P(500,134),P(500,420),P(520,500)], ...rushPaths],
+  laneClear: 105, ideal: P(451, 507),
   labels: [['过道', 500, 230]],
-  squadRoutes: [[[500, 124], [500, 420], [520, 486]], [[236, 220], [280, 470], [360, 548]], [[786, 218], [720, 500], [610, 540]]],
   follow: {
-    ask: '第二步：烟已经展开，两名队友都还倒着。接下来怎么办？',
+    ask: '左右夹击，还剩一颗烟。接下来呢？',
     options: [
-      { t: '先扶近处的队友，等他接应，再用第二颗烟把远处的队友背回来扶', ok: true, play: 'two_ok', why: '两名队友倒地时，只有你能行动。近处的队友被扶起后，才有人能接应你去救第二个人。' },
+      { t: '先扶身边队友，再选第二个落点', ok: true, play: 'two_ok', why: '第一颗烟罩住了你和近处的队友。队友起来接应后，第二颗烟也罩住了远处的队友。两侧敌人赶到之前，你们已经完成救援。' },
       { t: '先去过道中间，原地扶远处的队友', ok: false, play: 'two_rush', why: '近处的队友还没起来，没人能接应你。第一颗烟也没罩住过道中间的队友。' },
-      { t: '只靠第一颗烟，自己在两人之间来回跑着扶', ok: false, play: 'two_mid', why: '第一颗烟只罩住了近处的队友。你来回跑的时候，两名队友都还没起来，没人能帮忙。' }
+      { t: '不再投烟，自己来回跑着扶', ok: false, play: 'two_mid', why: '第一颗烟只罩住了近处的队友。你来回跑的时候，两名队友都还没起来，没人能帮忙。' }
     ]
   },
   msgs: {
-    ok: '第一颗烟罩住了箱子边的队友。此时只有你能行动。',
+    ok: '第一颗烟同时罩住你和近处的队友，第二颗罩住远处的队友。',
     cover: '这颗烟遮住了敌人靠近的路线。两名队友都倒着，没人能帮你看住过道。',
-    exposed: '离你近的那个队友腿还露着，没被烟罩住。双倒先救近的、在掩体边的那个，烟就罩在他身上。'
+    exposed: '左右两名敌人同时赶到。第一颗烟没有同时罩住你和近处队友的全身。',
+    missed: '最后一颗烟没罩住远处队友的全身。两边的敌人已经赶到，救援被打断了。'
   }
 };
 
@@ -792,7 +805,7 @@ for (const s of SCENES) if (s.path) {
   s.protect = s.pathPts.filter(p => s.enemies.some(e => sees(e, p, boxesFor(s, e), [])));
 }
 
-if (typeof module !== 'undefined') module.exports = { SCENES, evaluate, sees, firstHit, clampThrow, SMOKE_R, P, dist, canHit, hiddenBy, SOFT, boxesFor, fixInside, isTall };</script>
+if (typeof module !== 'undefined') module.exports = { SCENES, evaluate, sees, firstHit, clampThrow, SMOKE_R, P, dist, canHit, hiddenBy, SOFT, boxesFor, fixInside, evaluateLastSmoke, isTall };</script>
 <script>
 'use strict';
 // 画布使用题库坐标，地表的纹理和装饰不参与判定。
@@ -971,6 +984,28 @@ function teamOffset(s,i,p,mirror){
  if(s.id==='n2'&&p.x<395)return P(-48,47);
  return P(mirror?-59:59,41)
 }
+function rushTrails(s,progress){
+ return s.rush.map(route=>{
+   if(progress>=.99)return '';
+   const steps=32, trace=[...Array(steps+1)].map((_,i)=>ride(route,progress+(1-progress)*i/steps));
+   let html='<polyline points="'+points(trace)+'" fill="none" stroke="#ffefd1" stroke-width="6" opacity=".58"/>'+
+     '<polyline points="'+points(trace)+'" fill="none" stroke="#bb3828" stroke-width="3.8" stroke-dasharray="9 7"/>';
+   for(const u of [.24,.56,.88]){
+     if(u<progress+.055)continue;
+     const p=ride(route,u),q=ride(route,u+.02);
+     html+=group(p,path('M-9 -9 9 0 -9 9 -4 0Z','#cf3223',stroke('#ffecc0',1.4)),'rotate('+Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+')')
+   }
+   return '<g class="rushTrail">'+html+'</g>'
+ }).join('')
+}
+function stockDisplay(count){
+ const stock=$('stock');
+ stock.hidden=count==null;
+ if(stock.hidden||stock.dataset.left===String(count))return;
+ stock.dataset.left=count;
+ $('count').textContent='剩余 '+count+' 颗烟';
+ stock.querySelectorAll('i').forEach((el,i)=>el.classList.toggle('full',i<count))
+}
 function frame(s,f,hints=false){
  const {medic,t3,enemies,dead,team,smokes}=f, mirror=s.id==='s1m';
  const live=enemies.filter((_,i)=>!dead[i]);
@@ -980,13 +1015,15 @@ function frame(s,f,hints=false){
    return dist(p,friend?t3:enemies[i])>25?circle(p,12,friend?'#357ace':'#bd3226',stroke('#fff2d8',2,'stroke-dasharray="3 3" opacity=".62"')):''
  }).join(''):'';
  $('geometry').innerHTML=cone(t3,live)+(hints?visibility(s,smokes)+origins:'');
+ stockDisplay(f.left??s.stock);
+ if(s.rush)svg+=rushTrails(s,f.rushProgress||0);
  svg+=smokes.map(cloud).join('')+f.fx;
  enemies.forEach((e,i)=>{
    const out=dead[i],alpha=!out&&smokes.some(sm=>dist(e,sm)<SMOKE_R)?.55:1;
    svg+=`<g opacity="${alpha}">`+(e.h?circle(e,23,'none',stroke('#b0211b',2.7,'stroke-dasharray="5 4"')):'')+iconUnit(e,C.red,out?'x':'',out)+'</g>';
    const high=e.h&&s.enemies[i]?.h, origin=s.enemies[i],spec=origin&&s.elabels?.[i];
    const moved=origin&&dist(origin,e)>8;
-   if(!moved||out||f.showMoving){
+   if(!moved||out||f.showMoving||(s.rush&&f.rushProgress<.8)){
      let pos=add(e,0,high?-41:-34),name=spec?.[0]||'敌';
      if(moved)pos=add(e,0,-40);
      if(spec&&!moved){
@@ -998,8 +1035,8 @@ function frame(s,f,hints=false){
        if(s.id==='n2'&&i===1)pos=add(e,-40,0);
        if(s.id==='n6'&&i===0)pos=add(e,-46,0)
      }
-     if(narrow.matches&&s.id==='n4'&&i===1)pos=add(e,44,0);
-     if(narrow.matches&&s.id==='n4'&&i===2)pos=add(e,-44,0);
+     if(narrow.matches&&s.id==='n4'&&i===1)pos=add(e,57,0);
+     if(narrow.matches&&s.id==='n4'&&i===2)pos=e.y>360?add(e,0,-38):add(e,-57,0);
      tags+=label(out?'已倒':name,pos,out?'fade':'red');
    }
  });
@@ -1027,7 +1064,8 @@ function frame(s,f,hints=false){
    const o=teamOffset(s,i,p,mirror);
    let pos=add(p,o.x,o.y);
    if(s.path&&dist(p,s.revived)>5)pos=add(p,28,-40);
-   if(s.id==='n4'&&i===0&&!t.legs&&!t.bad)pos=add(p,85,-20);
+   if(s.id==='n4'&&i===0&&!t.legs&&!t.bad)pos=medic.x>425?add(p,-86,0):add(p,85,-20);
+   if(s.rush&&i===0&&t.legs&&!t.bad)pos=add(p,46,72);
    if(s.id==='n4'&&i===1&&p.y>445)pos=add(p,0,62);
    if(s.id==='s1b'&&dist(p,s.revived)<6)pos=add(p,74,-18);
    if(s.id==='s1b'&&p.y>578)pos=add(p,4,-39);
@@ -1037,6 +1075,7 @@ function frame(s,f,hints=false){
  });
  svg+=iconUnit(medic,C.mint,f.lost?'x':'+',f.lost);
  let mp=add(medic,mirror?53:-53,40);
+ if(s.rush&&medic.x>425)mp=medic.y>447?add(medic,0,49):add(medic,82,-10);
  if(s.id==='n2'&&medic.x<380)mp=add(medic,65,42);
  if(s.id==='n6')mp=add(medic,24,-40);
  if(s.path&&dist(medic,s.medic)>5)mp=add(medic,-67,24);
@@ -1118,12 +1157,67 @@ function impact(f,from,p,t){
   f.top+=circle(p,15+u*68,'#ffc560',stroke('#f45b31',7,`opacity="${1-u}"`))+circle(p,15+u*42,'#fff6cc',`opacity="${1-u}"`)
  }
 }
-function makeReplay(s,sm,result,option){
+// 双倒题的每个选择点只暂停时间，下一段沿用上一段的角色坐标和烟雾。
+function rushReplay(s,first,result,option,last,demo){
+ const next=result.ok&&!option?'follow':option?.ok&&!last?'last':null;
+ const win=option?.ok&&evaluateLastSmoke(s,last);
+ const start=demo?0:last?2700:option?1250:0;
+ const end=next==='follow'?1250:next==='last'?2700:win?7550:last?5800:4600;
+ const dur=end-start;
+ function render(ms){
+   const time=start+clamp(ms,0,dur);
+   const phaseAt=(a,b)=>clamp((time-a)/(b-a));
+   const f=sceneFrame(s),[near,far]=f.team;
+   const firstLeg=.265*phaseAt(0,1250);
+   const secondLeg=.235*phaseAt(1250,2700);
+   const closing=next?0:(win ? .32 : .5)*phaseAt(2700,end-340);
+   const progress=firstLeg+secondLeg+closing;
+   f.rushProgress=progress;
+   f.left=s.stock-1-Number(!!last&&time>=2700);
+   s.rush.forEach((route,i)=>{f.enemies[i+1]=ride(route,progress)});
+   spread(f,first,time,s.medic);
+   if(time<=1250){
+     f.caption=time<450?'左右两路同时冲来':'第一颗烟展开，还剩 1 颗';
+     return f
+   }
+   if(option?.ok){
+     revive(near,phaseAt(1320,2590));
+     if(!near.legs)near.name='队友接应';
+     f.caption=time<2590?'两路逼近，正在扶人':'队友已起身，还剩 1 颗烟';
+     if(!last||time<2700)return f;
+     spread(f,last,time-2700,s.medic);
+     f.caption=time<3150?'投出最后一颗烟':'第二颗烟展开';
+     if(time<3950)return f;
+     if(win){
+       const go=[s.medic,P(433,528),P(520,488),P(523,377),P(516,358)];
+       f.medic=time<4950?ride(go,phaseAt(3950,4950)):ride([...go].reverse(),phaseAt(4950,6030));
+       far.carried=time>=4950&&time<6030;
+       if(time>=6030){
+         far.p=P(455,554);far.legs=P(498,569);revive(far,phaseAt(6030,7180))
+       }
+       f.caption=time<4950?'接近远处的队友':time<6030?'背回第二名队友':time<7180?'两侧逼近，正在扶人':'救援完成，三人都能行动';
+       return f
+     }
+   }else if(option?.play==='two_rush'){
+     f.medic=ride([s.medic,P(508,528),P(523,367)],phaseAt(1250,3030));
+     if(time>2930)f.lost=true
+   }else if(option?.play==='two_mid'){
+     if(time<1950)revive(near,phaseAt(1250,2580));
+     f.medic=ride([s.medic,P(516,524),P(518,411),P(510,503),s.medic],phaseAt(1950,4100))
+   }
+   if(time>=end-465){f.lost=true;if(near.legs)near.bad=true}
+   f.caption=f.lost?'左右两路赶到，救援中断':last?'远处队友仍在烟外':'左右两路都在逼近';
+   return f
+ }
+ return {dur,render,opening:!!next,next}
+}
+function makeReplay(s,sm,result,option,last=null,demo=false){
+ if(s.rush)return rushReplay(s,sm,result,option,last,demo);
  const issue=result.issues[0];
  const kind=option?(option.play||(option.ok?'carry':'stay')):(issue||(s.path?'move':'assist'));
  const opening=result.ok&&!!s.follow&&!option;
  const pre=option?0:sm?1250:0;
- const run=opening?0:kind==='two_ok'?5550:kind==='ret_ok'||kind==='push_ok'?4400:kind==='carry'?4050:3550;
+ const run=opening?0:kind==='ret_ok'||kind==='push_ok'?4400:kind==='carry'?4050:3550;
  const dur=pre+run;
  const routes=s.squadRoutes?lanes(s.squadRoutes):s.lanes;
  const lead=s.pushLane??0;
@@ -1212,27 +1306,6 @@ function makeReplay(s,sm,result,option){
        f.caption=t<1000?'进入烟雾':t<2260?'正在原地扶人':'两人都在烟中倒下'
      }break
    }
-   case 'two_ok':{
-     revive(one,span(0,1040));
-     if(!one.legs&&t<4270){
-       one.name='队友接应';
-       guard(s.enemies[0],1040,3650,one.p);
-     }
-     const far={...s.downed2.torso,r:SMOKE_R};
-     spread(f,far,t-1040,s.medic);
-     const go=[s.medic,P(524,514),P(514,384),P(515,352)];
-     if(t>=2290)f.medic=t<3210?at(go,2290,3210):at(go.slice().reverse(),3210,4270);
-     two.carried=t>=3210&&t<4270;
-     if(t>=4270){two.p=P(491,557);two.legs=P(518,576);revive(two,span(4270,5270))}
-     f.caption=t<1040?'正在扶起近处队友':t<2290?'队友接应，第二颗烟展开':t<3210?'进入过道':t<4270?'把第二名队友背回来':t<5270?'正在扶人':'两名队友都已站起来';break
-   }
-   case 'two_rush':case 'two_mid':{
-     const mid=kind==='two_mid';
-     if(mid&&t<700)revive(one,span(0,1300));
-     f.medic=at([s.medic,P(504,507),add(two.p,10,28)],mid?700:0,2130);
-     if(t<2450)burst(s,f,s.enemies[0],f.medic,t-800);
-     f.lost=t>2000;f.caption=t<2000?'进入过道':'蜂医在过道里倒下';break
-   }
    case 'ret_ok':case 'ret_t3':case 'ret_all':{
      const ok=kind==='ret_ok',all=kind==='ret_all';
      const walk=(from,d,start)=>at([from,...s.path.slice(0,-1),add(s.dest,d,0)],start,start+1870);
@@ -1280,6 +1353,10 @@ try{
  for(const s of SCENES)if(typeof previous?.[s.id]==='boolean')scores[s.id]=previous[s.id]
 }catch{saved=false}
 let idx=0,sc,s,phase,hint=false,target=null,sm=null,result=null,pick=null,raf=0,finish=null,example=false,wide=false,keyboard=false;
+let lastSmoke=null;
+const lastTurn=()=>!!(s.rush&&pick?.ok);
+const lastOK=()=>!!lastSmoke&&evaluateLastSmoke(s,lastSmoke);
+const currentReplay=()=>makeReplay(s,sm,result,pick,lastSmoke,example);
 const total=()=>Object.values(scores).filter(Boolean).length;
 const mobile=()=>matchMedia('(max-width:900px)').matches;
 function updateScore(){
@@ -1320,8 +1397,8 @@ function highlight(t){
  return t.replace(/敌方小队|敌人|倒地队友|队友|三号(?:队友)?|你（蜂医）|蜂医/g,z=>`<span class="${z.startsWith('敌')?'foe':z.includes('蜂医')?'mint':'ally'}">${z}</span>`)
 }
 function topic(){
- const choice=sc.kind==='choice',part=sc.follow?(pick||phase==='follow'?2:1):0;
- $('topic').innerHTML=`<div class="eyebrow">${icon(choice?'timer':'focus')}<span>第 <span class="num">${String(idx+1).padStart(2,0)}</span> 题</span><i class="sep"></i>${choice?'时机选择':'落点判断'}${part?'<span class="stage">步骤 '+part+' / 2</span>':''}</div><h2>${sc.title}</h2>`
+ const choice=sc.kind==='choice',part=lastTurn()?3:sc.follow?(pick||phase==='follow'?2:1):0;
+ $('topic').innerHTML=`<div class="eyebrow">${icon(choice?'timer':'focus')}<span>第 <span class="num">${String(idx+1).padStart(2,0)}</span> 题</span><i class="sep"></i>${choice?'时机选择':'落点判断'}${part?'<span class="stage">步骤 '+part+' / '+(s.rush?3:2)+'</span>':''}</div><h2>${sc.title}</h2>`
 }
 function choices(options){
  return `<div class="choices">${options.map((o,i)=>`<button data-choice="${i}"><b>${String.fromCharCode(65+i)}</b>${o.t}</button>`).join('')}</div>`
@@ -1342,10 +1419,15 @@ function infoBars(){
  };
  const support=s.t3?row('ally','三号枪线','通畅','被挡'):'<div class="indicator"><span>开局可行动</span><b>仅蜂医 · 1 / 3</b></div>';
  const protectedArea=s.path?(s.pathLabel?.[0]||'转移路线'):s.downed2?'近处救人点':'救人点';
- return '<div class="indicators">'+row('exposed',protectedArea,s.downed2?'未暴露':'罩住了','暴露')+support+row('cover','敌人前压路线',s.t3?'在三号眼里':'未被烟遮住','被烟遮住')+'</div>'
+ if(s.rush){
+   const farStatus=lastSmoke?(lastOK()?'罩住了':'未罩住'):'尚未投掷';
+   return '<div class="indicators">'+support+row('exposed','第一颗 · 你和近处队友','罩住了','未罩住')+
+      '<div class="indicator"><span>第二颗 · 远处队友</span><b class="'+(lastSmoke?(lastOK()?'mint':'fail'):'')+'">'+farStatus+'</b></div></div>'
+ }
+ return '<div class="indicators">'+row('exposed',protectedArea,'罩住了','暴露')+support+row('cover','敌人前压路线','在三号眼里','被烟遮住')+'</div>'
 }
 function actions(ok,choice=false){
- let buttons=button('retry',choice?'重新作答':'再扔一次','reset');
+ let buttons=button('retry',choice?'重新作答':s.rush?'重练本题':'再扔一次','reset');
  if(!ok&&!choice&&!example)buttons+=button('answer','看正确答案');
  const done=Object.keys(scores).length===SCENES.length;
  buttons+=button('next',idx===SCENES.length-1?(done?'查看成绩':'继续训练'):'下一题','',true);
@@ -1364,10 +1446,11 @@ function choiceResult(){
 }
 function resultPanel(){
  phase='done';
- const ok=result.ok&&(!pick||pick.ok);
+ const ok=result.ok&&(!pick||pick.ok)&&(!lastTurn()||lastOK());
  const title=example?'正确答案':pick?(ok?'对':'不对'):ok?'封对了':'这颗烟有问题';
  let reason=pick?pick.why:result.ok?s.msgs.ok:(!sm&&s.msgs.none)||s.msgs[result.issues[0]];
- if(example&&s.follow)reason=s.msgs.ok+'<p class="mint">第二步</p>'+pick.t+'。'+pick.why;
+ if(lastTurn()&&!lastOK())reason=s.msgs.missed;
+ if(example&&s.follow)reason=s.rush?pick.why:s.msgs.ok+'<p class="mint">第二步</p>'+pick.t+'。'+pick.why;
  const extra=result.issues.slice(1).map(key=>`<p class="explain">另外：${s.msgs[key]}</p>`).join('');
  $('content').innerHTML=verdict(ok,title)+`<div class="resultText">${reason}${extra}</div>`+infoBars()+actions(ok);
  showPanel()
@@ -1402,7 +1485,7 @@ function clearPlay(){
 function select(n,focusMap=false){
  clearPlay();enlarge(false);
  idx=n;sc=SCENES[n];s=sc.kind==='choice'?SCENES.find(v=>v.id===sc.base):sc;
- phase=sc.kind==='choice'?'choice':'aim';target=sm=result=pick=null;example=false;keyboard=false;
+ phase=sc.kind==='choice'?'choice':'aim';target=sm=result=pick=lastSmoke=null;example=false;keyboard=false;
  $('area').textContent=({town:'房区',indoor:'室内',yard:'集装箱区'})[s.theme]||(s.plats?'沙地高台':'沙地');
  field.classList.toggle('aim',phase==='aim');
  field.setAttribute('aria-label',phase==='aim'?'点击地图投掷，或用方向键调整位置，回车确认':'时机题地图，选择下方或右侧选项');
@@ -1421,6 +1504,12 @@ function drawBase(){
 }
 function drawAim(){
  $('preview').innerHTML=target?throwMark(s.medic,target,1,true):'';
+ if(lastTurn()){
+   const tr=currentReplay(),f=tr.render(tr.dur);
+   const focus={...s,enemies:f.enemies,protect:[s.downed2.torso,s.downed2.legs]};
+   $('geometry').innerHTML=hint?visibility(focus,target?[sm,target]:[sm]):'';
+   return
+ }
  $('geometry').innerHTML=cone(s.t3,s.enemies)+(hint?visibility(s,target?[target]:[]):'')
 }
 function aim(point){
@@ -1429,14 +1518,26 @@ function aim(point){
 }
 function throwAt(p){
  if(phase!=='aim')return;
+ if(lastTurn()){
+   if(!p||lastSmoke)return;
+   lastSmoke=p;record(lastOK());play();return
+ }
  sm=p;result=evaluate(s,sm);
  if(!s.follow||!result.ok)record(result.ok);
  play()
 }
+function askLast(){
+ phase='aim';target=null;topic();
+ field.classList.add('aim');field.tabIndex=0;$('hint').hidden=false;
+ field.setAttribute('aria-label','最后一颗烟，点击地图或用方向键和回车选择落点');
+ $('content').innerHTML='<div class="resultTitle">'+icon('check')+'<b>近处队友已扶起</b></div><p class="resultText">左右两路还在逼近，远处的队友还在过道中间。你只剩最后一颗烟。</p><div class="cue"><div>'+icon('mouse')+'第二颗烟投在哪？</div><p>点击地图选择落点，继续回放。</p></div>';
+ drawAim();pinBoard();
+ if(keyboard)field.focus({preventScroll:true})
+}
 function play(){
  clearPlay();enlarge(false);phase='movie';topic();
  $('hint').hidden=true;field.classList.remove('aim');
- const track=makeReplay(s,sm,result,pick);
+ const track=currentReplay();
  $('content').innerHTML=`<div class="replayHeader">${icon('play')}${example?'正确答案演示':'战斗回放'}</div><p class="resultText" id="narration"></p><div class="actions">${button('skip','跳过回放')}</div>`;
  $('timeline').hidden=false;
  pinBoard();
@@ -1451,6 +1552,7 @@ function play(){
  };
  finish=()=>{
    clearPlay();enlarge(false);show(track.dur,true);
+   if(track.next==='last'){askLast();return}
    if(track.opening){
      phase='follow';topic();
      $('content').innerHTML=`<div class="resultTitle">${icon('check')}<b>封对了</b></div><div class="choiceText">${s.follow.ask}</div>${choices(s.follow.options)}`;
@@ -1500,7 +1602,7 @@ function dialog(content){
  $('dialogText').innerHTML=content;
  if(!$('modal').open)$('modal').showModal()
 }
-$('guide').onclick=()=>dialog(`<h2>训练说明</h2><p>10 道地图落点题和 4 道时机选择题。可按顺序练习，也可以滑动上方题目栏直接选题。</p><p>移动鼠标预览范围，点击或轻触地图投掷。键盘可用方向键调整落点，按住 Shift 加快，按回车投掷。</p><p>打开“显示视线提示”可查看视线变化。虚线与叉号表示烟雾遮挡。地图上的红色虚线圈表示高处的敌人。</p><p>只记录首次作答。两步题需要两步都对，重练不会改变首答成绩。成绩保存在此浏览器。</p><p><i class="dot"></i> 未作答　<i class="dot good"></i> 答对　<i class="dot bad"></i> 答错</p><div class="actions">${button('rules','查看封烟十二条','book')}${button('dismiss','继续训练','',true)}</div>`);
+$('guide').onclick=()=>dialog(`<h2>训练说明</h2><p>10 道地图落点题和 4 道时机选择题。可按顺序练习，也可以滑动上方题目栏直接选题。</p><p>移动鼠标预览范围，点击或轻触地图投掷。键盘可用方向键调整落点，按住 Shift 加快，按回车投掷。</p><p>打开“显示视线提示”可查看视线变化。虚线与叉号表示烟雾遮挡。地图上的红色虚线圈表示高处的敌人。</p><p>只记录首次作答。多步题需要每一步都答对，重练不会改变首答成绩。成绩保存在此浏览器。</p><p><i class="dot"></i> 未作答　<i class="dot good"></i> 答对　<i class="dot bad"></i> 答错</p><div class="actions">${button('rules','查看封烟十二条','book')}${button('dismiss','继续训练','',true)}</div>`);
 $('resetScore').onclick=()=>dialog(`<h2>重置首答记录？</h2><p>这将清空本浏览器中的首答记录，并回到第一题。</p><div class="actions">${button('dismiss','取消')}${button('clear','确认重置','',true)}</div>`);
 $('modal').querySelector('.x').onclick=()=>$('modal').close();
 function next(){
@@ -1514,7 +1616,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-choice')&&(phase==='choice'||phase==='follow')){
    keyboard=e.detail===0;
    pick=(phase==='choice'?sc:s.follow).options[Number(b.dataset.choice)];
-   if(phase==='choice')choiceResult();else{record(pick.ok);play()}
+   if(phase==='choice')choiceResult();else{if(!lastTurn())record(pick.ok);play()}
    return
  }
  switch(b.dataset.do){
@@ -1523,7 +1625,9 @@ document.addEventListener('click',e=>{
   case 'none':throwAt(null);break;
   case 'skip':finish?.();break;
   case 'answer':
-   example=true;sm={...s.ideal,r:SMOKE_R};result=evaluate(s,sm);pick=s.follow?.options.find(o=>o.ok)||null;play();break;
+   example=true;sm={...s.ideal,r:SMOKE_R};result=evaluate(s,sm);pick=s.follow?.options.find(o=>o.ok)||null;
+   if(s.rush)lastSmoke={...s.lastTarget,r:SMOKE_R};
+   play();break;
   case 'dismiss':$('modal').close();break;
   case 'rules':$('modal').close();$('rules').scrollIntoView();break;
   case 'review':$('modal').close();select(Math.max(0,SCENES.findIndex(q=>!scores[q.id])),true);break;
@@ -1541,12 +1645,14 @@ reduced.onchange=()=>{if(reduced.matches)finish?.()};
 window.onresize=()=>{moveTabs();centerTab()};
 narrow.onchange=()=>{
  drawBase();
- if(phase==='choice'||phase==='aim'){sceneIdle(s,sc,false);if(phase==='aim')drawAim()}
+ if(phase==='aim'&&lastTurn()){const tr=currentReplay();frame(s,tr.render(tr.dur));drawAim()}
+ else if(phase==='choice'||phase==='aim'){sceneIdle(s,sc,false);if(phase==='aim')drawAim()}
  else if(phase==='follow'||(phase==='done'&&result)){
-   const tr=makeReplay(s,sm,result,pick);frame(s,tr.render(tr.dur),phase==='done')
+   const tr=currentReplay();frame(s,tr.render(tr.dur),phase==='done')
  }else if(phase==='done')sceneIdle(s,sc,false)
 };
-select(0);
+const initialScene=new URLSearchParams(location.search).get('scene');
+select(Math.max(0,SCENES.findIndex(item=>item.id===initialScene)));
 
 </script>
 </body></html>
