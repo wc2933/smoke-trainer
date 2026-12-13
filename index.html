@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1915">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2333d1b0' d='M16 0 30 6v15L16 32 2 21V6Z'/%3E%3Cpath fill='%231b1915' d='M13 6h6v6h6v6h-6v6h-6v-6H7v-6h6Z'/%3E%3C/svg%3E">
+<meta name="description" content="三角洲行动玩家自制的封烟练习。14 道游戏情境题，点击地图选择落点，观看回放并复盘。">
+<title>蜂医封烟训练场 · 三角洲行动</title>
+<style>:root{color-scheme:dark;--bg:#1b1915;--panel:#25221c;--fg:#f3ecdc;--muted:#b8ad95;--teal:#33d1b0;--blue:#4fb3ff;--red:#ff7164;--edge:#433e35;--mono:Consolas,"SFMono-Regular",monospace;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--fg);scroll-padding:18px}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul{margin:0}
+body{min-width:0;background:radial-gradient(ellipse at 40% 10%,#57492f16,transparent 68%)}
+button,a{font:inherit;-webkit-tap-highlight-color:transparent}
+button{color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:.9375rem;font-weight:600;background:#332f28;border:1px solid #514a3d;border-radius:7px;min-height:44px;padding:8px 15px;cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+button:disabled{cursor:default;opacity:.38}
+button:hover:not(:disabled){background:#443f34;border-color:#736b58}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:3px solid #65efd3;outline-offset:2px}
+[hidden]{display:none!important}
+.icon{width:1.24em;height:1.24em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1192px,93.5%);margin:auto}
+header{border-bottom:1px solid #3b362c;background:#201e19}
+.head,.identity,.utility,.score,nav,#tabs,.location,.eyebrow,.manual h2,footer,.resultTitle,.briefTitle,.cue>div,.actions,.replayHeader{display:flex;align-items:center}
+.head{min-height:80px;justify-content:space-between;gap:8px}
+.brand{width:40px;height:46px;color:var(--teal);margin-right:14px}
+h1{font-size:1.625rem;letter-spacing:.05em;font-weight:800;white-space:nowrap}
+.identity span{color:var(--muted);border-left:1px solid #584f40;margin-left:19px;padding-left:18px;letter-spacing:.12em;font-size:.9375rem}
+.score{color:#d2c9b6;gap:8px;font-size:.9375rem}
+.score strong,.mono,.num,.counter{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.score strong{font-size:1.625rem;color:var(--teal);margin-left:6px}
+.mono{font-size:1.125rem;color:var(--muted)}
+.utility{gap:26px}
+#guide{background:transparent;color:#ded6c3;font-size:.9375rem}
+#guide:hover{background:#343128}
+nav{gap:6px;margin:17px 0;position:relative}
+nav>button{border-color:transparent;width:36px;flex:none;padding:0;background:transparent;color:var(--muted)}
+nav>button .icon{width:21px;height:21px}
+#tabs{gap:5px;overflow:auto;scrollbar-width:none;flex:1;scroll-snap-type:x proximity;padding:3px;overscroll-behavior-x:contain}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:1 0 auto;color:#c3bba8;background:transparent;font-size:.9375rem;gap:9px;padding:0 14px;border-color:transparent;scroll-snap-align:start;border-radius:6px;font-weight:500}
+#tabs button:hover{background:#363229}
+#tabs button[aria-current]{color:var(--teal);background:#243b32;border-color:#376e61;font-weight:700}
+.dot{height:7px;width:7px;display:inline-block;border-radius:50%;flex:none;background:#756f62}
+.dot.good{background:var(--teal)}
+.dot.bad{background:var(--red)}
+#game{display:grid;grid-template-columns:1.59fr 1fr;gap:20px;align-items:stretch}
+#board,#panel{min-width:0;position:relative;overflow:hidden;border-radius:12px}
+#board{isolation:isolate;align-self:start;box-shadow:0 8px 26px #0002;background:#282621}
+#board:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;border:1px solid #ffefcb36;box-shadow:inset 0 0 26px #51381333}
+#field{display:block;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#field.aim{cursor:crosshair}
+#field:focus-visible{outline-offset:-4px}
+#field *{pointer-events:none}
+#board.large{position:fixed;inset:0;z-index:5;width:100vw;height:100dvh;border-radius:0;display:flex;align-items:center;justify-content:center;background:#151410f8}
+#board.large #field{max-height:100dvh;max-width:100vw}
+body:has(.large){overflow:hidden}
+.compass{width:52px;color:#46321e;position:absolute;right:17px;top:14px;filter:drop-shadow(0 1px 1px #f9dea9);pointer-events:none}
+.location,.hud,#toast{position:absolute;background:#211e18ed;border:1px solid #ffffff2e;backdrop-filter:blur(6px);border-radius:7px;color:#fff7e9}
+.location{top:18px;left:18px;gap:8px;font-weight:600;font-size:.875rem;padding:8px 13px;letter-spacing:.08em;pointer-events:none}
+.location .icon{color:#e3d3ae}
+.hud{bottom:17px;font-size:.875rem;font-weight:500;box-shadow:0 2px 5px #24140020}
+#hint{left:18px;padding:8px 14px}
+#hint i{margin-left:4px;width:32px;height:18px;border-radius:12px;background:#70695b;display:flex;padding:3px}
+#hint i:before{content:"";width:12px;height:12px;background:white;border-radius:100%}
+#hint[aria-checked=true] i{background:var(--teal);justify-content:flex-end}
+#hint[aria-checked=true] i:before{background:#15322a}
+#expandMap{right:18px;width:44px;padding:0;font-size:1.125rem}
+#toast{left:50%;bottom:12%;transform:translateX(-50%);font-size:.9375rem;padding:9px 15px;min-width:max-content;pointer-events:none;box-shadow:0 3px 14px #281c1177}
+#timeline{position:absolute;bottom:0;width:100%;height:5px;background:#201d19}
+#timeline i{display:block;height:100%;width:100%;transform-origin:left;background:var(--teal)}
+#panel{background:var(--panel);border:1px solid var(--edge);display:flex;flex-direction:column;padding:clamp(20px,2.2vw,32px);gap:23px}
+.eyebrow{gap:10px;color:var(--teal);font-size:.9rem;font-weight:700;letter-spacing:.075em}
+.num{font-size:1rem;letter-spacing:.04em}
+.sep{height:13px;width:1px;background:#716a57;margin:0 3px}
+.stage{margin-left:auto;font-size:.875rem;color:var(--muted);font-weight:500}
+h2{font-size:clamp(1.375rem,1.83vw,1.6rem);line-height:1.5;font-weight:750}
+#topic h2{margin-top:14px;text-wrap:pretty}
+#content{display:flex;flex-direction:column;flex:1;border-top:1px solid var(--edge);padding-top:21px;gap:21px}
+.briefTitle{color:#c4b99e;font-size:.9375rem;gap:8px;letter-spacing:.06em;font-weight:600}
+ul{padding:0;list-style:none}
+.brief{display:grid;gap:13px;margin-top:14px}
+.brief li{font-size:1rem;line-height:1.75;color:#e2dac8;padding-left:19px;position:relative}
+.brief li:before{content:"";position:absolute;top:.705em;left:2px;width:5px;height:5px;background:#a39576;transform:rotate(45deg)}
+.ally{color:#75c1ff}.foe{color:#ff8477}.mint{color:#50d9bb}
+.cue{margin-top:auto;padding:18px 18px 17px;background:linear-gradient(108deg,#23372f 15%,#20312a);border:1px solid #36574b;border-radius:9px;position:relative;overflow:hidden;isolation:isolate}
+.cue>div{font-size:1.05rem;color:#5ce4c5;gap:9px;font-weight:700}
+.cue p{font-size:.9rem;color:#c5d4c8;line-height:1.65;margin-top:8px;max-width:80%}
+.cueArt{position:absolute;right:-9px;bottom:-8px;width:30%;max-width:127px;z-index:-1;opacity:.48}
+.cue button{margin-top:14px;background:#202b25;border-color:#657468;width:100%}
+.choiceText,.resultText,.explain{line-height:1.72;color:#e8dfcb}
+.choiceText{font-weight:650}
+.choices{display:grid;gap:10px}
+.choices button{padding:12px 14px;justify-content:flex-start;gap:12px;text-align:left;font-size:1rem;font-weight:500;line-height:1.6}
+.choices button:hover{border-color:var(--teal);background:#263c33}
+.choices b{font:600 1rem var(--mono);color:var(--teal)}
+.explain,.sub{font-size:.9375rem;color:var(--muted)}
+.resultTitle{gap:9px;font-size:1.3rem}
+.resultTitle b{color:var(--teal)}
+.resultTitle.fail b,.fail{color:var(--red)}
+.resultTitle .icon,.indicator .icon{border:1.6px solid currentColor;border-radius:50%;padding:2px;stroke-width:2.6}
+.resultTitle{color:var(--teal)}
+.resultTitle small{margin-left:auto;color:var(--muted);font-size:.875rem;font-weight:500}
+.resultText p+p,.explain{margin-top:8px}
+.indicators{background:#201e19;padding:9px 15px;border-radius:8px}
+.indicator{display:flex;justify-content:space-between;align-items:center;font-size:.92rem;line-height:1.65;color:#d7ccb2;padding:7px 0}
+.indicator+.indicator{border-top:1px solid #39352b}
+.indicator b{display:flex;align-items:center;gap:7px;font-weight:600}
+.indicator .icon{width:16px;height:16px;padding:1px}
+.actions{margin-top:auto;gap:9px;flex-wrap:wrap}
+.actions button{flex:auto;padding:9px 11px}
+button.primary{background:var(--teal);color:#112621;border-color:transparent;font-weight:700}
+button.primary:hover:not(:disabled){background:#63e5ca;border-color:transparent}
+.replayHeader{gap:8px;font-size:1.125rem;color:var(--teal);font-weight:600}
+.correctList li{display:flex;gap:8px}
+.correctList .icon{margin-top:4px}
+.manual{margin-top:32px;border-top:1px solid var(--edge);padding:26px 0}
+.manual h2{font-size:1.28rem;gap:12px;color:var(--fg)}
+.manual h2 .icon{color:var(--teal)}
+.manual ol{display:grid;grid-template-columns:1fr 1fr;gap:21px 48px;padding:0;margin-top:23px;counter-reset:rule}
+.manual li{counter-increment:rule;list-style:none;font-size:1rem;line-height:1.8;color:var(--muted);position:relative;padding-left:36px}
+.manual b{color:#e9e0ce}
+.manual li:before{content:counter(rule,decimal-leading-zero);position:absolute;left:0;top:5px;line-height:1;color:var(--teal);font-family:var(--mono);letter-spacing:.07em}
+footer{border-top:1px solid var(--edge);font-size:.875rem;color:var(--muted);justify-content:space-between;padding:15px 0 24px;gap:10px}
+footer button,button.x{border:0;background:none;font-size:.875rem;white-space:nowrap;padding:0 8px;font-weight:500}
+dialog{width:min(92vw,480px);color:var(--fg);background:var(--panel);border:1px solid #595245;padding:30px;border-radius:13px}
+dialog::backdrop{background:#0b0a08bb;backdrop-filter:blur(4px)}
+dialog p{color:#ded5c3;line-height:1.75;margin:16px 0}
+dialog .x{position:absolute;right:12px;top:12px;width:44px}
+dialog .dot{margin:0 4px}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.65s infinite ease-out}
+@keyframes pulse{from{opacity:1;transform:scale(.83)}to{opacity:0;transform:scale(1.4)}}
+@media(min-width:901px) and (max-width:1130px){
+ #panel{gap:15px;padding:20px}#content{padding-top:15px;gap:15px}.brief{gap:9px}.brief li{line-height:1.6}.cue{padding:14px}#game{gap:15px;grid-template-columns:1.46fr 1fr}
+}
+@media(max-width:900px){
+ .wrap{width:min(94%,740px)}.head{min-height:70px}h1{font-size:1.4rem}.identity span{display:none}.utility{gap:14px}
+ #game{display:flex;flex-direction:column;gap:14px}#board{width:100%}#panel{width:100%;gap:16px}
+ #content{gap:16px;padding-top:16px}.manual ol{grid-template-columns:1fr}.brief{gap:8px}.cue{margin-top:0}.brief li{line-height:1.65}
+ #content:has(.cue) .cue{order:-1}
+}
+@media(max-width:620px){
+ .wrap{width:calc(100% - 24px)}.brand{width:28px;height:34px;margin-right:7px}h1{font-size:clamp(1rem,4.65vw,1.25rem);letter-spacing:.02em}.head{min-height:64px}
+ .score{display:grid;gap:0 4px;grid-template-columns:auto auto;line-height:1.08}.score span:first-child{grid-column:span 2;font-size:.75rem;margin-bottom:3px}.score strong{font-size:1.125rem;text-align:right;margin-left:0}.mono{font-size:.9375rem}
+ #guide{width:44px;border-color:transparent;padding:0;font-size:1rem}#guide span{display:none}.utility{gap:8px}
+ nav{margin:8px 0;gap:1px}nav>button{width:24px}#tabs{gap:2px}#tabs button{font-size:.875rem;padding:0 11px;gap:7px}
+ .location{top:10px;left:10px;font-size:.8125rem;padding:6px 9px}.compass{width:33px;right:9px;top:9px}
+ #hint{left:9px;bottom:9px;gap:6px;padding:6px 9px;font-size:.8125rem}#expandMap{right:9px;bottom:9px}
+ #toast{bottom:17%;font-size:.875rem;padding:7px 10px}
+ #game{gap:12px}#panel{padding:18px;gap:14px}#topic h2{margin-top:9px;font-size:1.25rem}#content{padding-top:14px}
+ .eyebrow{font-size:.875rem;gap:7px}.brief{margin-top:10px}.brief li{padding-left:15px}.cue{padding:14px}.cue p{max-width:85%}
+ .manual{margin-top:23px;padding:20px 6px}.manual ol{gap:17px;margin-top:18px}.manual li{padding-left:30px}
+ .actions button{padding:9px;font-size:.9rem}footer{flex-direction:column}dialog{padding:22px}
+}
+@media(max-width:620px){
+ #board:has(#hint:not([hidden])){padding-bottom:49px;background:#27251f}
+ #board:has(#hint:not([hidden])) .hud{bottom:2px;box-shadow:none;background:none;border-color:transparent}
+ #board:has(#hint:not([hidden])) #hint{left:4px;font-size:.875rem}
+ #board:has(#hint:not([hidden])) #expandMap{right:4px}
+ #board.large:has(#hint:not([hidden])) #field{max-height:calc(100dvh - 49px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="brand" viewBox="0 0 44 48"><path fill="currentColor" d="M22 1 42 10v21L22 47 2 31V10Z"/><path fill="#1b2521" d="M22 5 38 12v17L22 42 6 29V12Z"/><path fill="currentColor" d="M18.5 11h7v6.5H32v7h-6.5V31h-7v-6.5H12v-7h6.5ZM12 29l10 6 10-6-10 9z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 6 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2Zm0 0v15"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7S19 19 12 19 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.1"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+<symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m0 3v5l3 2m3-8 2-2"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.3 7"/></symbol>
+<symbol id="brief" viewBox="0 0 24 24"><path d="M7 3H4v18h16V3h-3M8 11h8m-8 5h6"/><rect x="8" y="2" width="8" height="4" rx="1"/></symbol>
+<symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol>
+</defs></svg>
+<header><div class="wrap head">
+  <div class="identity"><svg class="brand" aria-hidden="true"><use href="#brand"/></svg><h1>蜂医封烟训练场</h1><span>三角洲行动</span></div>
+  <div class="utility">
+    <div class="score"><span>首次作答正确</span><strong id="score">0</strong><span class="mono">/ 14</span></div>
+    <button id="guide" aria-label="训练说明"><svg class="icon"><use href="#book"/></svg><span>训练说明</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <nav aria-label="切换题目"><button id="prevTabs" aria-label="向左滚动题目"><svg class="icon"><use href="#left"/></svg></button><div id="tabs"></div><button id="nextTabs" aria-label="向右滚动题目"><svg class="icon"><use href="#right"/></svg></button></nav>
+  <div id="game">
+    <section id="board" aria-label="互动地图">
+      <svg id="field" xmlns="http://www.w3.org/2000/svg" viewBox="130 36 740 650" role="application" tabindex="0" aria-label="点击地图投掷，或用方向键调整位置，回车确认">
+        <defs id="paint"></defs><g id="ground"></g><g id="geometry"></g><g id="action"></g><g id="preview"></g>
+      </svg>
+      <div class="location"><svg class="icon"><use href="#map"/></svg><span id="area"></span></div>
+      <svg class="compass" viewBox="0 0 54 70" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="27" cy="41" r="20"/><circle cx="27" cy="41" r="17" stroke-dasharray="1 3.45" stroke-width="3"/><path d="M2 41h7m36 0h7M27 58v8"/></g><text x="27" y="13" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor">N</text><path fill="currentColor" d="M27 17 37 55 27 47 17 55Z"/><path fill="#f5e6c9" d="M27 23v22l7 6Z"/></svg>
+      <button class="hud" id="hint" role="switch" aria-checked="false"><svg class="icon"><use href="#eye"/></svg>显示视线提示<i></i></button>
+      <button class="hud" id="expandMap" aria-label="放大地图" title="放大地图"><svg class="icon"><use href="#expand"/></svg></button>
+      <div id="toast" role="status" hidden></div>
+      <div id="timeline" hidden><i></i></div>
+    </section>
+    <section id="panel" aria-label="题目与结果"><div id="topic"></div><div id="content" aria-live="polite"></div></section>
+  </div>
+  <section class="manual" id="rules">
+    <h2><svg class="icon"><use href="#book"/></svg>封烟十二条</h2>
+    <ol><li><b>烟封在救人的点上</b>：人倒在你脚下就封脚下掩体后；人倒在空地上就罩在他身上，进烟把人背回掩体后再扶，别在平地上原地扶。</li><li><b>烟在掩体的我方一侧</b>：掩体前面、大平地上的烟，是给敌人前压用的。</li><li><b>先看架枪队友在哪</b>：他的枪线上不能有烟。不是死记"左边不能封"，三号换到右后，右边就不能封。</li><li><b>烟先到，人后到</b>：先封烟，等烟完全展开再开扶。</li><li><b>烟要新鲜才开扶</b>：开扶前看剩余时间，不够就在原位先补一颗。</li><li><b>敌人看不到时，封不封都行</b>：队友整个倒在掩体后时，可以直接扶，也可以脚下补一颗保险烟；只是别往外、往敌人方向封。</li><li><b>敌人贴脸先打架</b>：近距离对面会直接穿烟贴脸，先和架枪队友把人打退再扶。</li><li><b>转移的烟封在要走的空地上</b>：人从烟里走，别穿过架枪队友的枪线。</li><li><b>双倒先救近的</b>：先救在掩体边、离你近的那个，扶起来多一把枪帮你看着，再用第二颗烟把远的背出来扶。</li><li><b>撤退：残血先走，架枪断后</b>：烟封在要穿过的空地上，最弱的先走，你跟着，架枪的人最后边打边撤。</li><li><b>进攻：烟一起来就推</b>：对面掉人、残血只是几秒钟的窗口；进攻烟封在对面看你冲锋的那段路上，别挡自己人的枪线。</li><li><b>有高低差时，矮掩体不算掩体</b>：楼上、楼顶、高台的人看得到箱子和矮墙后面，只有墙、柱子和烟挡得住。</li></ol>
+  </section>
+  <footer><span>玩家自制练习 · 仅模拟游戏内视野和判定</span><button id="resetScore"><svg class="icon"><use href="#reset"/></svg>重置首答记录</button></footer>
+</main>
+<dialog id="modal"><div id="dialogText"></div><button class="x" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button></dialog>
+<noscript>请在浏览器中启用 JavaScript 后进行训练。</noscript>
+<script id="logic">// ===== 几何与判定（纯函数，可在 node 中测试） =====
+const SMOKE_R = 62;          // 一颗烟的半径（示意比例）
+const MAX_THROW = 340;       // 最远投掷距离
+const SOFT = 22;             // 烟边缘会飘散：离烟心 r+SOFT 以内的点算被罩住
+const P = (x, y) => ({ x, y });
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+// 高掩体（楼、墙、柱）谁都挡；矮掩体（箱子、车、桌子）挡不住楼上的人
+const TALL = { bldg: 1, in: 1, pillar: 1, cont: 1 };
+const isTall = b => !!TALL[b.kind];
+const boxesFor = (sc, viewer) => viewer && viewer.h ? sc.boxes.filter(isTall) : sc.boxes;
+const H = (x, y) => ({ x, y, h: 1 });   // 楼上的敌人
+const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+// 线段 a->b 与圆的首次接触参数 t∈[0,1]，没有则 null
+function hitCircle(a, b, c, r) {
+  const dx = b.x - a.x, dy = b.y - a.y, fx = a.x - c.x, fy = a.y - c.y;
+  const A = dx * dx + dy * dy, B = 2 * (fx * dx + fy * dy), C = fx * fx + fy * fy - r * r;
+  if (C <= 0) return 0;
+  const D = B * B - 4 * A * C;
+  if (D < 0) return null;
+  const t = (-B - Math.sqrt(D)) / (2 * A);
+  return t >= 0 && t <= 1 ? t : null;
+}
+// 线段 a->b 与矩形的首次接触参数（Liang–Barsky）
+function hitRect(a, b, r) {
+  let t0 = 0, t1 = 1;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const p = [-dx, dx, -dy, dy], q = [a.x - r.x, r.x + r.w - a.x, a.y - r.y, r.y + r.h - a.y];
+  for (let i = 0; i < 4; i++) {
+    if (p[i] === 0) { if (q[i] < 0) return null; }
+    else {
+      const t = q[i] / p[i];
+      if (p[i] < 0) { if (t > t1) return null; if (t > t0) t0 = t; }
+      else { if (t < t0) return null; if (t < t1) t1 = t; }
+    }
+  }
+  return t0;
+}
+// 返回最先挡住视线的东西 {t, kind}，没挡住返回 null
+const LOW_SHADOW = 70;   // 矮掩体只保护紧贴着它的人
+function rectDist(p, r) { const dx = Math.max(r.x - p.x, 0, p.x - r.x - r.w), dy = Math.max(r.y - p.y, 0, p.y - r.y - r.h); return Math.hypot(dx, dy); }
+function firstHit(a, b, boxes, smokes) {
+  let best = null;
+  for (const r of boxes) {
+    if ((a.h && inRect(a, r)) || (b.h && inRect(b, r))) continue;     // 站在楼顶上的人不被脚下的楼挡
+    if (!isTall(r) && rectDist(b, r) > LOW_SHADOW) continue;           // 开枪的人可以从矮掩体上面探出来打
+    const t = hitRect(a, b, r); if (t !== null && (!best || t < best.t)) best = { t, kind: 'box' };
+  }
+  for (const s of smokes) { const t = hitCircle(a, b, s, s.r); if (t !== null && (!best || t < best.t)) best = { t, kind: 'smoke' }; }
+  return best;
+}
+const sees = (a, b, boxes, smokes) => !firstHit(a, b, boxes, smokes);
+// 烟不会落在墙里：落点在高掩体内时推到最近的外侧
+function fixInside(sc, p) {
+  for (const r of sc.boxes) if (isTall(r) && inRect(p, r)) {
+    const c = [[r.x - 2 - p.x, 0], [r.x + r.w + 2 - p.x, 0], [0, r.y - 2 - p.y], [0, r.y + r.h + 2 - p.y]].sort((a, b) => Math.hypot(...a) - Math.hypot(...b))[0];
+    return P(p.x + c[0], p.y + c[1]);
+  }
+  return p;
+}
+
+function sampleLine(pts, step = 14) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], n = Math.max(1, Math.round(dist(a, b) / step));
+    for (let k = 0; k < n; k++) out.push(P(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n));
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+const minDist = (p, list) => Math.min(...list.map(q => dist(p, q)));
+const hiddenBy = (p, smokes) => smokes.some(s => dist(p, s) <= s.r + SOFT);
+// 敌人能不能打到这个点（被烟罩住或视线被挡都算打不到）
+const canHit = (sc, p, smokes) => !hiddenBy(p, smokes) && sc.enemies.some(e => sees(e, p, boxesFor(sc, e), smokes));
+
+// 核心判定：一颗烟落在 sm 时，这个场景出了哪些问题
+function evaluate(sc, sm) {
+  const smokes = sm ? [sm] : [];
+  const issues = [];
+  // 1) 挡住三号架枪：原本三号看得到的敌人，烟落下后看不到了
+  const allyBlocked = sc.enemies.filter(e => sees(sc.t3, e, sc.boxes, []) && !sees(sc.t3, e, sc.boxes, smokes));
+  if (allyBlocked.length) issues.push('ally');
+  // 2) 给敌人掩护：烟在掩体的敌方一侧，或烟罩住了敌人的前压路线（离救人点较远的那段）
+  let cover = false;
+  if (sm && sc.mode !== 'attack' && sc.frontY != null && sm.y < sc.frontY) cover = true;
+  if (sm && sc.danger && sc.danger.some(r => inRect(sm, r))) cover = true;
+  if (sm) for (const lane of sc.lanePts) for (const p of lane)
+    if (dist(p, sm) < sm.r && minDist(p, sc.protect) > (sc.laneClear || 75)) cover = true;
+  if (cover) issues.push('cover');
+  // 3) 救人点还暴露：需要保护的点仍有敌人能看到
+  const vis = sc.protect.filter(p => canHit(sc, p, smokes));
+  const anchorOk = !!(sm && sc.anchor && dist(sm, sc.anchor) <= sc.anchorR);
+  const tol = sc.tolFrac ? Math.ceil(sc.tolFrac * sc.protect.length) : (sc.tolerance || 0);
+  if (vis.length > tol && !anchorOk) issues.push('exposed');
+  return { issues, allyBlocked, vis, ok: issues.length === 0 };
+}
+
+function clampThrow(from, to) {
+  const d = dist(from, to);
+  if (d <= MAX_THROW) return to;
+  return P(from.x + (to.x - from.x) * MAX_THROW / d, from.y + (to.y - from.y) * MAX_THROW / d);
+}
+
+// ===== 场景 =====
+const ENEMIES = [P(445, 100), P(530, 88), P(615, 104)];
+const ENEMY_WALL = { x: 395, y: 124, w: 270, h: 16 };
+
+function lanes(L) { return L.map(l => l.map(([x, y]) => P(x, y))); }
+
+const S1A = {
+  id: 's1a', kind: 'place', tag: '场景一 · A',
+  title: '队友还没扶起来，烟封哪？',
+  side3: '左后',
+  brief: [
+    '敌方小队在远处的沙袋后面，火力正对着你这一片。',
+    '队友倒在你身边，箱子只挡住了他上半身，腿还露在外面。',
+    '三号队友在你左后方的箱子后面架枪。',
+    '你（蜂医）蹲在前面这个箱子后面准备扶人。箱子两侧都是大平地。'
+  ],
+  ask: '点击地图，把烟扔到你认为对的位置。',
+  enemies: ENEMIES, enemyWall: ENEMY_WALL,
+  boxes: [{ x: 490, y: 405, w: 100, h: 48 }, { x: 300, y: 540, w: 80, h: 44 }],
+  medic: P(522, 484), downed: { torso: P(554, 487), legs: P(600, 490) }, t3: P(392, 592),
+  protect: [P(554, 487), P(577, 488), P(600, 490)],
+  anchor: P(540, 486), anchorR: 40,
+  frontY: 405,
+  lanes: lanes([
+    [[445, 110], [300, 220], [235, 380], [270, 480], [440, 500]],
+    [[530, 100], [540, 260], [540, 395]],
+    [[615, 110], [760, 230], [790, 380], [730, 470], [650, 492]]
+  ]),
+  ideal: P(548, 488), pushLane: 2,
+  labels: [['大平地', 255, 430], ['大平地', 770, 430]],
+  msgs: {
+    ok: '烟罩住了你和倒地队友，但只罩住你们这一小块：敌人看不到你在扶，三号左后方的枪线完全没被挡，两侧大平地也还在三号眼皮底下，谁敢从平地摸过来谁就被三号打。',
+    ally: '烟落在了你左边，正好压在三号看敌人的那条线上。三号什么都看不到，敌方小队没人压制，就敢集体往前压，贴着烟摸到你箱子边，把你和倒地队友一起打掉。往左封烟 = 把唯一保护你的枪关掉。',
+    cover: '烟落在了大平地 / 掩体的敌方一侧，等于给敌人在平地上修了一堵墙：他们可以借着烟摸到你侧面或者箱子另一边，三号也看不到烟后面。',
+    exposed: '倒地队友的腿还露在敌人的枪线里，你一开始扶，两个人一起挨打。烟要罩住救人的那个点。'
+  }
+};
+
+function mirror(sc, over) {
+  const m = p => P(1000 - p.x, p.y);
+  const mb = b => Object.assign({}, b, { x: 1000 - b.x - b.w });
+  return Object.assign({}, sc, {
+    enemies: sc.enemies.map(m), enemyWall: mb(sc.enemyWall), boxes: sc.boxes.map(mb),
+    medic: m(sc.medic), downed: sc.downed && { torso: m(sc.downed.torso), legs: m(sc.downed.legs) }, t3: m(sc.t3),
+    protect: sc.protect.map(m), anchor: sc.anchor && m(sc.anchor), lanes: sc.lanes.map(l => l.map(m)),
+    ideal: m(sc.ideal), labels: sc.labels.map(([t, x, y]) => [t, 1000 - x, y]),
+    path: sc.path && sc.path.map(m), dest: sc.dest && m(sc.dest), runTo: sc.runTo && sc.runTo.map(m),
+  }, over);
+}
+
+const S1M = mirror(S1A, {
+  id: 's1m', tag: '场景一 · 变式',
+  title: '三号换到你右后了，烟封哪？',
+  side3: '右后',
+  brief: [
+    '和刚才一样的局面，但这次三号队友在你右后方的箱子后架枪。',
+    '倒地队友在你左手边，腿露在箱子外面。',
+    '箱子两侧都是大平地。'
+  ],
+  msgs: {
+    ok: '对。不是"往右封"或"往左封"的问题——是"别封在三号的枪线上、别封在平地上、只罩住救人点"。三号换了位置，答案还是脚下掩体后。',
+    ally: '这次三号在右后，烟落在你右边就挡住了他的枪线，敌方小队趁机压了上来。记住看的是三号在哪，而不是死记"左边不能封"。',
+    cover: '烟落在大平地 / 掩体的敌方一侧，敌人可以借烟摸过来，三号看不到烟后面。',
+    exposed: '倒地队友的腿还露着，扶的时候会一起挨打。烟要罩住救人的那个点。'
+  }
+});
+
+const S1B = {
+  id: 's1b', kind: 'place', tag: '场景一 · B',
+  title: '队友扶起来了，转移的烟封哪？',
+  side3: '左后',
+  brief: [
+    '队友已经扶起来，但只剩一点血，刚才那颗烟快散了。',
+    '你们要从前面的箱子转移到右后方的矮墙后面打药。',
+    '三号还在左后方的箱子后架枪（他那个箱子只藏得下一个人，往左后走还会穿过他的枪线）。',
+    '箱子和矮墙之间是一段大平地。'
+  ],
+  ask: '点击地图补一颗烟，或者选择不封直接跑。',
+  allowNone: '不封烟，直接跑',
+  enemies: ENEMIES, enemyWall: ENEMY_WALL,
+  boxes: [{ x: 490, y: 405, w: 100, h: 48 }, { x: 300, y: 540, w: 80, h: 44 }, { x: 625, y: 572, w: 130, h: 26, kind: 'low' }],
+  medic: P(522, 484), revived: P(562, 487), t3: P(392, 592),
+  path: [P(560, 492), P(600, 532), P(640, 578), P(676, 622)],
+  dest: P(676, 622),
+  frontY: 405,
+  lanes: S1A.lanes,
+  ideal: P(612, 540),
+  tolerance: 2, laneClear: 140,  // 转移烟只要大致扔在路线附近就算对
+  labels: [['大平地', 255, 430], ['大平地', 770, 430], ['矮墙', 690, 563]],
+  msgs: {
+    ok: '烟落在转移路线中段的平地上、在掩体的我方一侧：你们从烟里穿过去，敌人只看到一团烟，不知道你们什么时候走、往哪走。三号的枪线和两侧平地都没被挡。',
+    ally: '烟挡住了三号的枪线，敌方小队趁机压上来，你们还没开始转移就被堵在箱子后面。转移的烟要封在"你们要走的那段路"上，不是三号前面。',
+    cover: '烟扔得太靠前 / 太靠外，罩住的是敌人前压的路线，不是你们的路线：敌人可以借烟压上来，你们转移的那段平地反而还露着。',
+    exposed: '转移路线中间那段大平地还在敌人枪线里。刚扶起来的队友只剩一点血，跑到一半就会被打倒。烟要封在你们要穿过的那段空地上。',
+    none: '不封烟直接跑，刚扶起来的残血队友要在大平地上跑好几秒，对面整个小队都在看这片区域，基本就是送。'
+  }
+};
+
+const S2 = {
+  id: 's2', kind: 'place', tag: '场景二',
+  title: '队友倒在空地中间，怎么救？',
+  side3: '左后',
+  brief: [
+    '队友冲出去的时候倒在了箱子右边的空地上，身边没有任何掩体。',
+    '你在箱子后面，要过去救他。',
+    '三号在左后方的箱子后面架枪，两侧都是大平地。'
+  ],
+  ask: '第一步：点击地图，把烟扔到你认为对的位置。',
+  enemies: ENEMIES, enemyWall: ENEMY_WALL,
+  boxes: [{ x: 420, y: 405, w: 100, h: 48 }, { x: 160, y: 548, w: 80, h: 44 }],
+  dropAt: { torso: P(494, 478), legs: P(514, 502) },   // 背回来后放在箱子后面
+  follow: {
+    ask: '第二步：烟起来了，接下来怎么救？',
+    options: [
+      { t: '跑进烟里，原地扶', ok: false, why: '扶人要好几秒，你们俩就蹲在大平地中间的一团烟里。对面知道烟里有人，会往烟里盲射、扔雷，烟一散两个人都在平地上。' },
+      { t: '跑进烟里把他背起来，背回箱子后面再扶', ok: true, why: '烟只用来掩护"跑进去、背起来、背回来"这几步，真正花时间的扶人放到箱子后面做。烟散了你们也已经在掩体后了。' }
+    ]
+  },
+  medic: P(462, 484), downed: { torso: P(588, 474), legs: P(632, 478) }, t3: P(252, 600),
+  protect: [P(530, 484), P(556, 480), P(588, 474), P(610, 476), P(632, 478)],
+  anchor: P(590, 476), anchorR: 40,
+  frontY: 405,
+  lanes: lanes([
+    [[445, 110], [300, 220], [235, 380], [270, 480], [400, 500]],
+    [[530, 100], [540, 260], [520, 395]],
+    [[615, 110], [760, 230], [800, 380], [760, 470], [690, 486]]
+  ]),
+  ideal: P(586, 478), pushLane: 2,
+  runTo: [P(462, 484), P(530, 488), P(560, 480)],
+  labels: [['大平地', 230, 410], ['大平地', 770, 430]],
+  msgs: {
+    ok: '烟罩住了倒地队友和你跑过去的那段路。和场景一是同一个原则：烟封在"救人的点"上——上一题救人点在你脚下，这题救人点在空地上。',
+    ally: '烟挡住了三号的枪线，没人压制的敌方小队直接压上来，把你和空地上的队友一起打掉。',
+    cover: '烟扔太远 / 太偏，罩住的是敌人前压的路线，等于帮敌人推进；倒地队友反而还露着。',
+    exposed: '倒地队友（或者你跑过去的那段路）还在敌人枪线里。人倒在空地上时，烟要直接罩在他身上，而不是封在你自己的箱子后面。'
+  }
+};
+
+// ===== 复杂地图 =====
+const OUTER = [{ x: 180, y: 40, w: 640, h: 12, kind: 'in' }, { x: 180, y: 668, w: 640, h: 12, kind: 'in' }, { x: 180, y: 40, w: 12, h: 640, kind: 'in' }, { x: 808, y: 40, w: 12, h: 640, kind: 'in' }];
+
+// 房区巷口：楼房围出十字路口，敌人分散在三条街
+const N1 = {
+  id: 'n1', kind: 'place', tag: '房区巷战', theme: 'town',
+  title: '房区巷口：三个方向都有人',
+  side3: '左边',
+  brief: [
+    '敌人分散在三处：北边街道尽头一个、楼 B 墙角一个、东边横街口一个。',
+    '队友倒在车尾，车只挡住了他上半身，腿露在车尾外面。',
+    '三号在楼 C 门口架枪，盯着路口和北边街道。',
+    '你蹲在车后面准备扶。路口和横街都是开阔地。'
+  ],
+  ask: '点击地图，把烟扔到你认为对的位置。',
+  enemies: [P(505, 74), P(616, 226), P(796, 252)],
+  elabels: [['敌', 505, 46], ['敌', 640, 205], ['敌', 790, 228]],
+  boxes: [
+    { x: 190, y: 40, w: 220, h: 190, kind: 'bldg', name: '楼 A' },
+    { x: 600, y: 40, w: 210, h: 170, kind: 'bldg', name: '楼 B' },
+    { x: 190, y: 330, w: 160, h: 210, kind: 'bldg', name: '楼 C' },
+    { x: 660, y: 300, w: 150, h: 240, kind: 'bldg', name: '仓库' },
+    { x: 455, y: 395, w: 110, h: 50, kind: 'car' },
+    { x: 560, y: 590, w: 52, h: 42 }, { x: 378, y: 570, w: 46, h: 40 }, { x: 548, y: 150, w: 44, h: 38 },
+    { x: 700, y: 600, w: 110, h: 46, kind: 'car' }
+  ],
+  medic: P(497, 468), downed: { torso: P(540, 472), legs: P(590, 478) }, t3: P(364, 362),
+  protect: [P(540, 472), P(565, 475), P(590, 478)],
+  anchor: P(518, 470), anchorR: 40,
+  danger: [{ x: 410, y: 40, w: 190, h: 190 }, { x: 410, y: 230, w: 250, h: 150 }, { x: 600, y: 210, w: 210, h: 90 }],
+  lanes: lanes([
+    [[505, 84], [480, 250], [425, 360], [430, 470]],
+    [[616, 236], [630, 330], [628, 440], [600, 500]],
+    [[796, 252], [645, 272], [636, 400], [616, 520], [560, 530]]
+  ]),
+  ideal: P(538, 474), pushLane: 0,
+  labels: [['路口', 505, 318], ['横街', 735, 262]],
+  squadRoutes: [[[505, 74], [500, 300], [420, 360], [430, 448]], [[616, 226], [600, 330], [618, 455]], [[796, 252], [640, 280], [626, 420], [630, 500]]],
+  msgs: {
+    ok: '烟罩住了车尾的你和倒地队友：北边和楼 B 墙角那两个人都看不到你在扶，三号盯着的路口和横街也没被挡。地图再复杂，原则还是一样——烟只罩救人点。',
+    ally: '烟落进了路口，正好挡住三号盯北边街道和楼 B 的枪线。三号一瞎，分散在三个方向的敌人就能同时压上来。',
+    cover: '烟扔到了路口 / 横街 / 车的另一侧，这些是敌人前压的路。烟在那里等于帮他们过开阔地，摸到你车边。',
+    exposed: '队友的腿还露在车尾外面，北边和楼 B 墙角的敌人都能打到。敌人分散的时候更要把烟直接罩在救人点上——一颗烟挡住所有方向。'
+  }
+};
+
+// 走廊：竖直走廊两侧是房间，敌人在走廊尽头和两侧门口
+const N2 = {
+  id: 'n2', kind: 'place', tag: '走廊', theme: 'indoor',
+  title: '走廊里倒了一个，怎么救？',
+  side3: '前方',
+  brief: [
+    '队友倒在走廊中间，正对着你所在房间的门口。',
+    '敌人：走廊北头一个，左上房间门口一个，右上房间门口一个。',
+    '三号站在右侧房间门口，比倒地队友更靠前，枪口朝北盯着走廊。',
+    '你在左下房间门口里面。走廊只有一个人宽，烟一扔就是整条封死。'
+  ],
+  ask: '第一步：点击地图，把烟扔到你认为对的位置。',
+  floors: [{ x: 192, y: 52, w: 616, h: 616 }],
+  enemies: [P(480, 88), P(400, 234), P(536, 205)],
+  elabels: [['敌', 480, 66], ['敌', 366, 236], ['敌', 584, 196]],
+  boxes: [...OUTER,
+    { x: 418, y: 52, w: 12, h: 168, kind: 'in' }, { x: 418, y: 270, w: 12, h: 160, kind: 'in' }, { x: 418, y: 480, w: 12, h: 188, kind: 'in' },
+    { x: 530, y: 52, w: 12, h: 128, kind: 'in' }, { x: 530, y: 230, w: 12, h: 100, kind: 'in' }, { x: 530, y: 380, w: 12, h: 288, kind: 'in' },
+    { x: 192, y: 300, w: 226, h: 12, kind: 'in' }, { x: 542, y: 260, w: 266, h: 12, kind: 'in' },
+    { x: 250, y: 540, w: 110, h: 44, kind: 'desk' }, { x: 230, y: 120, w: 90, h: 44, kind: 'desk' }, { x: 640, y: 120, w: 100, h: 44, kind: 'desk' },
+    { x: 680, y: 450, w: 60, h: 100, kind: 'desk' }, { x: 440, y: 600, w: 40, h: 40 }
+  ],
+  medic: P(398, 456), downed: { torso: P(452, 468), legs: P(494, 492) }, t3: P(518, 352),
+  protect: [P(452, 468), P(473, 480), P(494, 492)],
+  anchor: P(470, 478), anchorR: 30,
+  danger: [{ x: 430, y: 52, w: 100, h: 270 }, { x: 192, y: 52, w: 226, h: 248 }, { x: 542, y: 52, w: 266, h: 208 }],
+  lanes: lanes([
+    [[480, 98], [480, 300], [478, 430]],
+    [[400, 244], [448, 248], [470, 420]],
+    [[536, 212], [500, 230], [488, 420]]
+  ]),
+  ideal: P(472, 478), pushLane: 0,
+  labels: [['走廊', 480, 560], ['房间', 300, 200], ['房间', 680, 200], ['你所在的房间', 300, 400], ['三号所在的房间', 680, 330]],
+  runTo: [P(398, 456), P(436, 462), P(450, 470)],
+  dropAt: { torso: P(352, 462), legs: P(318, 484) }, carryToast: '背进房间扶起来了',
+  squadRoutes: [[[480, 88], [480, 300], [478, 410]], [[400, 234], [448, 250], [462, 420]], [[536, 205], [500, 240], [490, 418]]],
+  follow: {
+    ask: '第二步：烟起来了，接下来怎么救？',
+    options: [
+      { t: '就在走廊里原地扶', ok: false, why: '走廊是一条直线，对面不用瞄，对着烟扫一梭子或者丢颗雷就能打到你们。烟散之前扶不完就是两个人一起倒在走廊里。' },
+      { t: '把他背进你身后的房间，再扶', ok: true, why: '房间门口就在身边，背进去两步路。墙比烟可靠，进了房间再慢慢扶，烟散了也不怕。' }
+    ]
+  },
+  msgs: {
+    ok: '烟罩住了倒地队友那一段走廊：北头和右上门口的敌人都看不到他，三号站得比他靠前，枪线没被挡。',
+    ally: '烟落在了三号前面的走廊里。走廊只有一个人宽，烟会把三号的枪线整个封死——敌人就能顺着走廊直接压下来。',
+    cover: '烟扔进了走廊北段 / 敌人那边的房间，等于帮敌人封住了三号，让他们顺着走廊推过来。',
+    exposed: '倒地队友还露在走廊里，走廊北头一枪就能补到。烟要罩在他身上，不是封在你自己的门口里面。'
+  }
+};
+
+// 楼梯：大厅东侧楼梯通二楼走廊，楼上的人能看到箱子后面
+const N3 = {
+  id: 'n3', kind: 'place', tag: '楼梯', theme: 'indoor',
+  title: '楼梯口：楼上有人',
+  side3: '左后',
+  brief: [
+    '队友倒在楼梯口，楼梯上去就是二楼走廊。',
+    '敌人：楼梯顶一个、二楼走廊一个（都在楼上，能看到箱子后面），东边侧门一个。',
+    '你躲在楼梯口旁边的转角墙后面，墙比箱子高，楼上也看不到你。',
+    '三号在大厅左下方架枪，盯着楼梯顶和二楼走廊。'
+  ],
+  ask: '点击地图，把烟扔到你认为对的位置。',
+  floors: [{ x: 192, y: 210, w: 616, h: 458 }], balcony: { x: 192, y: 52, w: 616, h: 150 },
+  stairs: { x: 642, y: 206, w: 120, h: 224 },
+  enemies: [H(702, 186), H(380, 168), P(790, 330)],
+  elabels: [['敌 · 楼梯顶', 702, 156], ['敌 · 二楼', 380, 140], ['敌', 790, 300]],
+  boxes: [...OUTER,
+    { x: 520, y: 430, w: 110, h: 16, kind: 'in' }, { x: 520, y: 430, w: 16, h: 130, kind: 'in' },
+    { x: 400, y: 290, w: 40, h: 40, kind: 'pillar' }, { x: 236, y: 420, w: 40, h: 40, kind: 'pillar' },
+    { x: 220, y: 600, w: 120, h: 40, kind: 'desk' }, { x: 640, y: 590, w: 56, h: 44 }, { x: 720, y: 520, w: 50, h: 44 }, { x: 560, y: 600, w: 50, h: 40 }
+  ],
+  medic: P(566, 478), downed: { torso: P(606, 478), legs: P(652, 494) }, t3: P(330, 560),
+  protect: [P(606, 478), P(629, 486), P(652, 494)],
+  anchor: P(590, 480), anchorR: 36,
+  danger: [{ x: 642, y: 206, w: 120, h: 224 }, { x: 192, y: 52, w: 616, h: 150 }],
+  lanes: lanes([
+    [[702, 196], [702, 440], [670, 500]],
+    [[790, 340], [740, 430], [690, 520]],
+    [[380, 178], [660, 190], [700, 260], [696, 440]]
+  ]),
+  ideal: P(612, 484), pushLane: 2,
+  labels: [['二楼走廊', 560, 120], ['大厅', 420, 420], ['上二楼', 702, 330]],
+  squadRoutes: [[[702, 186], [702, 430], [672, 470]], [[380, 168], [650, 190], [690, 300], [690, 440]], [[790, 330], [740, 420], [700, 470]]],
+  msgs: {
+    ok: '烟罩住了楼梯口的倒地队友：楼梯顶和东边侧门都看不到他，你在转角墙后面本来就安全。三号盯楼梯顶和二楼的枪线也没被挡。',
+    ally: '烟挡住了三号看楼梯顶 / 二楼的枪线。楼上的人有高度优势，三号再一瞎，他们可以直接顺着楼梯冲下来。',
+    cover: '烟扔到了楼梯上 / 二楼 / 侧门那边：楼梯上的烟等于帮楼上的人下楼，他们可以借着烟一路走到楼梯口。',
+    exposed: '倒地队友还露着：楼上的人居高临下，矮箱子挡不住，东边侧门也能打到他。烟要直接罩在楼梯口他身上。'
+  }
+};
+
+// 双倒 · 集装箱过道
+const N4 = {
+  id: 'n4', kind: 'place', tag: '双倒', theme: 'yard',
+  title: '集装箱过道：两个队友都倒了',
+  side3: '右后',
+  brief: [
+    '两个队友都倒了：一个倒在过道口的箱子边（离你近），一个倒在过道中间（离你远，周围没有掩体）。',
+    '敌人：过道北头一个，左上集装箱后一个，右上集装箱后一个。',
+    '三号在你右后方，枪口顺着过道盯北头。',
+    '你躲在左边集装箱的南头后面。'
+  ],
+  ask: '第一步：第一颗烟封在哪？',
+  enemies: [P(500, 124), P(236, 220), P(786, 218)],
+  elabels: [['敌', 500, 96], ['敌', 236, 192], ['敌', 786, 190]],
+  boxes: [
+    { x: 190, y: 96, w: 210, h: 56, kind: 'cont', color: '#8a4b3a' }, { x: 600, y: 96, w: 210, h: 56, kind: 'cont', color: '#3f6b73' },
+    { x: 360, y: 250, w: 60, h: 230, kind: 'cont', color: '#6b7a3f' }, { x: 580, y: 250, w: 60, h: 250, kind: 'cont', color: '#8a4b3a' },
+    { x: 190, y: 600, w: 180, h: 56, kind: 'cont', color: '#3f6b73' },
+    { x: 432, y: 440, w: 58, h: 40 }, { x: 250, y: 370, w: 50, h: 44 }, { x: 700, y: 430, w: 50, h: 44 }, { x: 680, y: 600, w: 56, h: 44 }
+  ],
+  medic: P(398, 512), downed: { torso: P(452, 500), legs: P(500, 512) }, t3: P(560, 600),
+  downed2: { torso: P(500, 330), legs: P(532, 352) },
+  protect: [P(452, 500), P(476, 506), P(500, 512)],
+  anchor: P(440, 506), anchorR: 40,
+  danger: [{ x: 420, y: 150, w: 160, h: 240 }],
+  lanes: lanes([
+    [[500, 134], [500, 420], [520, 500]],
+    [[236, 230], [270, 480], [350, 560]],
+    [[786, 228], [720, 520], [620, 560]]
+  ]),
+  ideal: P(470, 506), pushLane: 1,
+  labels: [['过道', 500, 230]],
+  squadRoutes: [[[500, 124], [500, 420], [520, 486]], [[236, 220], [280, 470], [360, 548]], [[786, 218], [720, 500], [610, 540]]],
+  follow: {
+    ask: '第二步：近的这个扶起来了，过道里还躺着一个，怎么办？',
+    options: [
+      { t: '让扶起来的队友先帮忙看住过道，我再往过道里封第二颗烟，把里面那个背出来扶', ok: true, play: 'two_ok', why: '多一把枪就多一份安全：刚扶起来的人先帮你看住过道口，你再用第二颗烟去救远的。远的在过道中间没掩体，烟罩住他以后背出来再扶。' },
+      { t: '马上冲进过道，原地扶第二个', ok: false, play: 'two_rush', why: '过道里没掩体，正对北头的敌人，没有烟、没人掩护就进去等于第三个倒。' },
+      { t: '一颗烟扔在两个人中间，来回跑着一起扶', ok: false, play: 'two_mid', why: '一次只能扶一个人。烟扔在中间哪个都罩不严，扶第一个的时候第二个一直在挨打，你也露着。' }
+    ]
+  },
+  msgs: {
+    ok: '先救近的：烟罩住了箱子边的这个和你自己。过道里那个先不管——先把近的扶起来，多一个人帮你看住过道。',
+    ally: '烟落进了过道，把三号盯北头的枪线封死了。过道里的烟也挡住了三号，敌人能顺着过道直接压下来。',
+    cover: '烟落进了过道里 / 敌人那边：这时候先去救过道里远的那个，等于跑进敌人的枪口；过道里的烟还会挡住三号、掩护敌人推过来。双倒的时候先救离掩体近的。',
+    exposed: '离你近的那个队友腿还露着，没被烟罩住。双倒先救近的、在掩体边的那个，烟就罩在他身上。'
+  }
+};
+
+// 后退 · 屋顶有狙
+const N5 = {
+  id: 'n5', kind: 'place', tag: '后退', theme: 'town',
+  title: '队友残血，要后撤了',
+  side3: '右边',
+  brief: [
+    '队友只剩一点血，你们三个要从前面的矮墙撤到后面的墙后。',
+    '敌人：楼 B 楼顶一个（楼顶的人居高临下，矮墙挡不住他），北边街道一个，左上方一个。',
+    '三号在矮墙右头，还在跟对面对枪。',
+    '矮墙和后面的墙之间是一段开阔地。'
+  ],
+  ask: '第一步：撤退的烟封在哪？',
+  enemies: [H(706, 150), P(470, 92), P(256, 236)],
+  elabels: [['敌 · 楼 B 楼顶', 706, 120], ['敌', 470, 66], ['敌', 256, 208]],
+  boxes: [
+    { x: 190, y: 40, w: 190, h: 150, kind: 'bldg', name: '楼 A' },
+    { x: 620, y: 40, w: 190, h: 200, kind: 'bldg' },
+    { x: 420, y: 330, w: 190, h: 26, kind: 'low' },
+    { x: 380, y: 500, w: 240, h: 22, kind: 'bldg' },
+    { x: 690, y: 420, w: 110, h: 48, kind: 'car' }, { x: 220, y: 440, w: 50, h: 44 }, { x: 520, y: 200, w: 46, h: 40 }
+  ],
+  medic: P(470, 374), revived: P(530, 376), rlabel: '残血队友', t3: P(594, 376),
+  path: [P(500, 384), P(432, 446), P(368, 506), P(396, 552)],
+  dest: P(396, 552),
+  danger: [{ x: 190, y: 190, w: 620, h: 140 }],
+  lanes: lanes([
+    [[470, 102], [470, 320]],
+    [[256, 246], [380, 320], [430, 380]],
+    [[706, 250], [640, 330], [610, 390]]
+  ]),
+  ideal: P(424, 450),
+  tolFrac: .3, laneClear: 140,
+  labels: [['开阔地', 560, 450]], pathLabel: ['撤退路线', 290, 470],
+  squadRoutes: [[[706, 150], [706, 250], [630, 320]], [[470, 92], [470, 300]], [[256, 236], [380, 318]]],
+  follow: {
+    ask: '第二步：烟起来了，按什么顺序撤？',
+    options: [
+      { t: '残血的先撤，你跟着他走，三号最后边打边撤', ok: true, play: 'ret_ok', why: '最弱的人最先走，架枪的人最后走：三号一直在压着对面，你们俩在烟里撤到墙后，再换你们回头掩护三号。' },
+      { t: '三号先撤，你和残血的跟上', ok: false, play: 'ret_t3', why: '架枪的人先走，就没人压着对面了。对面一探头，残血的直接被打倒。' },
+      { t: '三个人一起往后跑', ok: false, play: 'ret_all', why: '一起跑等于没人回头看，对面可以放心追着打、往烟里扔雷。' }
+    ]
+  },
+  msgs: {
+    ok: '烟罩住了撤退路线中间那段开阔地，在矮墙的我方一侧。楼顶的人居高临下，矮墙后面不安全，只有烟挡得住他。',
+    ally: '烟挡住了三号的枪线：撤退的时候三号是唯一在压着对面的人，烟把他封住，对面就能放心追。',
+    cover: '烟扔到了矮墙前面 / 敌人那边：撤退的烟要封在你们要走的路上，扔到前面只是帮敌人推过来。',
+    exposed: '撤退路线中间那段开阔地还露着：楼顶的人看得到矮墙后面，残血队友跑到一半就会被打倒。烟要封在你们要穿过的那段空地上。',
+    none: '不封烟就撤，楼顶的人居高临下，残血队友在开阔地上跑好几秒，基本就是送。'
+  }
+};
+
+// 进攻 · 高台
+const N6 = {
+  id: 'n6', kind: 'place', tag: '进攻', theme: 'desert', mode: 'attack',
+  title: '对面掉人了，推上高台',
+  side3: '左边',
+  brief: [
+    '对面在右上方的高台上，已经被打倒一个，还有一个残血——现在是进攻的机会。',
+    '高台上的人居高临下，矮掩体挡不住他们；上高台要走中间那条坡道。',
+    '三号在左边石头后面，盯着高台。',
+    '你和一个队友躲在左下的集装箱后面，要绕出来穿过一段开阔地冲上坡道。'
+  ],
+  ask: '第一步：进攻的烟封在哪？',
+  enemies: [H(708, 120), H(620, 196)],
+  elabels: [['敌', 708, 92], ['敌 · 残血', 620, 168]],
+  edowned: [P(760, 210)],
+  plats: [{ x: 560, y: 52, w: 250, h: 200 }],
+  ramp: [P(470, 320), P(560, 240)],
+  boxes: [
+    { x: 300, y: 500, w: 60, h: 160, kind: 'cont', color: '#6b7a3f' }, { x: 186, y: 380, w: 60, h: 46, kind: 'low' },
+    { x: 440, y: 440, w: 50, h: 40 }, { x: 640, y: 420, w: 56, h: 44 }, { x: 520, y: 600, w: 56, h: 44 }
+  ],
+  medic: P(282, 540), revived: P(276, 592), rlabel: '队友', t3: P(256, 404),
+  path: [P(282, 540), P(334, 478), P(420, 430), P(470, 330), P(540, 262)],
+  dest: P(540, 262),
+  lanes: [],
+  ideal: P(452, 380),
+  tolFrac: .3,
+  labels: [['开阔地', 520, 520], ['高台', 690, 240], ['坡道', 430, 300]], pathLabel: ['冲锋路线', 545, 470],
+  squadRoutes: [[[708, 120], [560, 240], [470, 330], [380, 470]], [[620, 196], [540, 262], [440, 360], [350, 490]]],
+  follow: {
+    ask: '第二步：烟起来了，什么时候推？',
+    options: [
+      { t: '烟一起来马上推，趁对面掉人、残血还没补', ok: true, play: 'push_ok', why: '对面掉人和残血都只是暂时的：倒的人会被扶，残血的会打药。烟起来就是推的信号，一口气冲上坡道。' },
+      { t: '等烟散一点、看清楚再推', ok: false, play: 'push_wait', why: '烟散了你们就在开阔地上，对面也已经把人扶起来、药打满了，机会没了。' },
+      { t: '先给自己打满药再推', ok: false, play: 'push_wait', why: '你打药的时间，对面也在扶人、打药。进攻的机会窗口就那几秒。' }
+    ]
+  },
+  msgs: {
+    ok: '进攻烟封在对面看你们冲锋的那段路上：从高台看下来，你们要穿过的开阔地被烟挡住了，三号从左边打高台的枪线也没被挡。',
+    ally: '烟挡住了三号打高台的枪线：进攻时三号要一直压着高台，烟扔在他前面，对面就能放心打你们。',
+    cover: '烟的位置不对。',
+    exposed: '你们冲锋要穿过的开阔地还在高台的视线里。高台上的人居高临下，矮箱子挡不住，烟要封在你们要跑的那段路上。',
+    none: '不封烟直接冲，高台居高临下，你们在开阔地上会被一个个点掉。'
+  }
+};
+
+// 时机题
+const T1 = {
+  id: 't1', kind: 'choice', tag: '时机 · 1', base: 's1a',
+  title: '对面正在压这个箱子，队友刚倒',
+  brief: ['队友刚在你箱子边倒下，对面还在持续往这边打，子弹一直打在箱子上。'],
+  overlay: 'suppress',
+  options: [
+    { t: '直接上去扶，越快越好', ok: false, why: '对面正盯着这个位置开火，你一伸头扶人就是两个人一起倒。' },
+    { t: '先在脚下封烟，等烟完全展开再开始扶', ok: true, why: '烟先到，人后到。烟展开要一点时间，烟还没成形就开扶，对面照样能打到你们。' },
+    { t: '先开始扶，扶到一半再扔烟', ok: false, why: '扶人时没法扔烟，中断就白扶了；而且前半段完全暴露。' },
+    { t: '先给自己打药，等三号把人打完再说', ok: false, why: '倒地队友有倒地时间限制，对面也会补枪。三号一个人很难同时压三个人。' }
+  ]
+};
+const T2 = {
+  id: 't2', kind: 'choice', tag: '时机 · 2', base: 's1a',
+  title: '队友整个人都倒在箱子后面',
+  brief: ['这次队友倒得很好，整个人都在箱子后面，敌人从任何角度都看不到他。'],
+  overlay: 'safe',
+  options: [
+    { t: '照样先封一颗烟再扶，保险', ok: true, why: '可以。脚下补一颗保险烟没问题，防止对面突然换角度。只要还是封在脚下掩体后，别封到外面去。' },
+    { t: '不封，直接扶', ok: true, why: '可以。敌人看不到的地方不封也行，省下一颗烟留给扶起来之后转移用。' },
+    { t: '往敌人方向扔一颗烟挡视线', ok: false, why: '本来就看不到，这颗烟只会在平地上给敌人提供前压的掩护，还会挡住三号。' }
+  ]
+};
+const T3 = {
+  id: 't3', kind: 'choice', tag: '时机 · 3', base: 's1a',
+  title: '敌人已经压到脸上了',
+  brief: ['对面不在远处了，两个人已经冲到你箱子前面不远的地方，正在往你这边推。队友还倒着。'],
+  overlay: 'close',
+  options: [
+    { t: '脚下封烟，抓紧扶', ok: false, why: '敌人这么近，可以直接冲进烟里贴脸打你，三号也看不清烟里谁是谁。' },
+    { t: '先不扶，跟三号一起把人打退或者拉开距离再扶', ok: true, why: '敌人贴脸时扶人等于送两个。先解决威胁（打退、或交叉火力压住），再找机会封烟扶。' },
+    { t: '往敌人脸上扔烟', ok: false, why: '烟同时挡住了三号，近距离对面直接穿烟过来，你更被动。' }
+  ]
+};
+const T4 = {
+  id: 't4', kind: 'choice', tag: '时机 · 4', base: 's1a',
+  title: '脚下的烟已经放了一会儿',
+  brief: ['你脚下的烟已经放了大约 10 秒（蜂医的烟大约持续 15 秒），队友还倒着，你还没开始扶。'],
+  overlay: 'oldsmoke',
+  options: [
+    { t: '直接开扶', ok: false, why: '烟只剩几秒，扶到一半烟散了，两个人一起暴露在原地。' },
+    { t: '先在同一个位置补一颗新烟，再开扶', ok: true, why: '开扶前先看烟的剩余时间：烟是新的才开扶，不够就先补。补在同一个点，不要换位置。' },
+    { t: '等这颗烟散了再重新封', ok: false, why: '旧烟散、新烟没成形之间有空窗，对面就等这一下。要在旧烟还在的时候补。' }
+  ]
+};
+
+const SCENES = [S1A, S1M, S1B, S2, N1, N2, N3, N4, N5, N6, T1, T2, T3, T4];
+for (const s of SCENES) if (s.kind === 'place') {
+  s.lanePts = s.lanes.map(l => sampleLine(l));
+  if (s.path) { s.pathPts = sampleLine(s.path, 12); s.protect = s.pathPts; }
+}
+// 场景B：只保护原本暴露的路线点
+for (const s of SCENES) if (s.path) {
+  s.protect = s.pathPts.filter(p => s.enemies.some(e => sees(e, p, boxesFor(s, e), [])));
+}
+
+if (typeof module !== 'undefined') module.exports = { SCENES, evaluate, sees, firstHit, clampThrow, SMOKE_R, P, dist, canHit, hiddenBy, SOFT, boxesFor, fixInside, isTall };</script>
+<script>
+'use strict';
+// 画布使用题库坐标，地表的纹理和装饰不参与判定。
+const $ = id=>document.getElementById(id);
+const field=$('field'), narrow=matchMedia('(max-width:620px)'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const C={red:'#ff5b4f',blue:'#4fb3ff',mint:'#33d1b0',dark:'#25221c'};
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const mix=(a,b,t)=>P(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
+const add=(a,x,y)=>P(a.x+x,a.y+y);
+const points=ps=>ps.map(p=>p.x+','+p.y).join(' ');
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const path=(d,fill,attr='')=>`<path d="${d}" fill="${fill}" ${attr}/>`;
+const rect=(x,y,w,h,c,r=0,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}" ${a}/>`;
+const stroke=(c,w,more='')=>`stroke="${c}" stroke-width="${w}" ${more}`;
+const line=(a,b,c,w,attr='')=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" ${stroke(c,w,attr)}/>`;
+const circle=(p,r,c,attr='')=>`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${c}" ${attr}/>`;
+const group=(p,html,extra='')=>`<g transform="translate(${p.x} ${p.y}) ${extra}">${html}</g>`;
+const type=(p,t,c,size,a='')=>`<text x="${p.x}" y="${p.y}" fill="${c}" font-size="${size}" text-anchor="middle" dominant-baseline="central" font-weight="700" ${a}>${t}</text>`;
+function seed(n){return ()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296)}
+const baseBox=(r,c,ext='')=>rect(r.x,r.y,r.w,r.h,c,1,ext);
+$('paint').innerHTML=`
+<radialGradient id="sand" cx=".45" cy=".45" r=".65"><stop stop-color="#d9bd8d"/><stop offset=".6" stop-color="#cfad78"/><stop offset="1" stop-color="#af8857"/></radialGradient>
+<radialGradient id="haze"><stop stop-color="#f9faf3"/><stop offset=".6" stop-color="#d2d6d0"/><stop offset="1" stop-color="#bcc1ba" stop-opacity="0"/></radialGradient>
+<linearGradient id="sight" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#188fff" stop-opacity=".46"/><stop offset="1" stop-color="#3887ec" stop-opacity=".12"/></linearGradient>
+<linearGradient id="timber" x2=".2" y2="1"><stop stop-color="#d39954"/><stop offset=".6" stop-color="#a86e38"/><stop offset="1" stop-color="#89502b"/></linearGradient>
+<pattern id="tiles" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#afa997" stroke="#888576" stroke-width="1.5"/><path d="M1 42V1H42" fill="none" stroke="#dad5be"/></pattern>
+<pattern id="grid" width="75" height="75" x="12.5" y="12.5" patternUnits="userSpaceOnUse"><path d="M0 75V0H75" fill="none" stroke="#47331c" stroke-width="1.3" opacity=".28"/><path d="M0 6V0H6M69 0H75V6M0 69V75H6M69 75H75V69" fill="none" stroke="#493a29" stroke-width="2" opacity=".4"/></pattern>
+<pattern id="grain" width="220" height="220" patternUnits="userSpaceOnUse"><rect width="220" height="220" filter="url(#texture)" opacity=".4"/></pattern>
+<filter id="texture" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<marker id="tip" orient="auto" markerWidth="6" markerHeight="6" refX="4" refY="2.5"><path d="M0 0L5 2.5 0 5 1.4 2.5Z" fill="#fff9df"/></marker>`;
+function rock(x,y,r,rand){
+  const h=r*(.62+rand()*.36), poly=[[-.9,-.3],[-.35,-.96],[.54,-.84],[1,.1],[.65,.72],[-.03,1],[-.88,.56]];
+  const coords=poly.map(([a,b])=>[a*r,b*h].join(','));
+  const face=(idx,c)=>path('M'+idx.map(i=>coords[i]).join('L')+'Z',c);
+  return group(P(x,y),`<ellipse rx="${r*1.45}" ry="${h}" cy="${h*.44}" cx="${r*.24}" fill="#684425" opacity=".34"/>`+
+    face([0,1,2,3,4,5,6],'#956e42')+face([0,1,2,3,6],'#b98f58')+face([0,1,2,6],'#d4af77')+face([0,1,2],'#e8c68b')+face([3,4,5],'#735538'),`rotate(${rand()*170})`)
+}
+function shrub(x,y,r,rand){
+  return group(P(x,y),`<ellipse rx="${1.3*r}" ry="${r*.7}" cy="${r*.4}" fill="#675122" opacity=".25"/>`+seq(21,i=>{
+    const l=r*(.35+.93*rand());
+    return `<path d="M-1 0 Q-5 ${-l*.6} 0 ${-l} Q1 -4 2 0Z" fill="${['#8a783e','#655c31','#b4a052','#d0b563'][i%4]}" transform="rotate(${rand()*360})"/>`;
+  }))
+}
+function sand(yard){
+  const rn=seed(1928), ground=rect(0,0,1000,700,'url(#sand)');
+  let m=ground+seq(105,()=>{const x=130+rn()*740,y=rn()*700,r=20+rn()*125;
+    return group(P(x,y),`<path d="M-62 0Q-35 -21 -20 -18T42 -20L75 4Q52 3 12 22T-62 0" opacity="${.03+rn()*.06}" fill="${rn()<.6?'#855123':'#ffe399'}"/>`,`rotate(${rn()*160}) scale(${r/82})`);
+  });
+  for(const [x,y,k] of [[154,132,1],[835,552,-1],[828,-55,-1],[192,680,1]]){
+    m+=group(P(x,y),seq(8,i=>path(`M${-30+i*18} -179q-75 67 -16 132t-12 115q-48 65-5 120t20 154`,'none',stroke('#7d542d',i%4===0?2:1,'opacity=".18"'))),`scale(${k},1) rotate(-24)`)
+  }
+  const tracks=yard?['M276 -70L268 700','M753 766L748 -25']:['M60 592Q294 417 360 279T401 -60','M543 785Q577 558 705 411T991 190','M55 302Q370 188 597 261T956 307'];
+  for(const d of tracks)for(const dx of [-23,23]){
+    m+=`<g transform="translate(${dx},0)" opacity=".29">`+path(d,'none',stroke('#846133',14,'opacity=".4"'))+path(d,'none',stroke('#755529',13,'stroke-dasharray="2.6 5.5" opacity=".65"'))+path(d,'none',stroke('#dbc08f',3))+'</g>'
+  }
+  m+=seq(1500,i=>{const x=130+rn()*740,y=rn()*700,r=.4+rn()*1.6;return path(`M${x.toFixed(1)} ${y.toFixed(1)}l${r.toFixed(1)} ${(rn()*1.5).toFixed(1)}`,'none',stroke(i%3?'#5e3e21':'#fff5cb',1+rn(),'opacity=".32" stroke-linecap="round"'))});
+  for(const [x,y,r] of [[161,212,32],[255,60,21],[854,190,21],[770,636,21],[249,610,14],[848,524,24],[157,473,12],[687,47,12],[663,674,10],[268,305,9],[686,335,8],[335,162,6],[332,460,6],[705,207,5],[543,598,4],[600,287,5],[806,92,4]]){
+    m+=seq(11,()=>rock(x+(rn()-.5)*r*4.6,y+(rn()-.5)*r*3,.12*r+rn()*.56*r,rn));
+    if(r>=10)m+=rock(x,y,r,rn);
+    m+=shrub(x+r*1.4,y-r*.6,Math.min(13,r*.69),rn)+shrub(x-r,y+r*.6,Math.min(9,r*.47),rn)
+  }
+  return m
+}
+function crate(w,h){
+ const count=Math.round(w/52), a=w/count;
+ return seq(count,i=> group(P(i*a,0),rect(0,0,a,h,'url(#timber)',1,stroke('#53341f',2))+
+   seq(4,j=>path(`M${4+j*(a-6)/4} 4v${h-9}`,'none',stroke('#683e26',1.5)))+
+   rect(4,4,a-8,h-8,'none',0,stroke('#724326',3))+
+   path(`M5 5L${a-5} ${h-5}M5 ${h-5}L${a-5} 5`,'none',stroke('#694429',8))+
+   path(`M5 4L${a-5} ${h-6}M5 ${h-6}L${a-5} 4`,'none',stroke('#cc9255',5))+
+   path(`M1 ${h-1}V1H${a-1}`,'none',stroke('#f0c384',2.6))+
+   [P(4,4),P(a-4,4),P(4,h-4),P(a-4,h-4)].map(p=>circle(p,2,'#49372a')).join('')))
+}
+function box(b){
+  const {x,y,w,h,kind:k}=b, edge=stroke('#514735',2);
+  let body='';
+  switch(k){
+    case 'in':case 'pillar':body=rect(0,0,w,h,'#39372f',0,stroke('#25231e',2))+path(`M1 ${h}V1H${w}`,'none',stroke('#696455',2));break;
+    case 'desk':body=rect(0,0,w,h,'#966840',2,edge)+rect(4,4,w-8,h-8,'#b88658')+rect(8,9,16,19,'#dfd6b9')+rect(12,6,16,19,'#f2e8cd',0,stroke('#af996e',1));break;
+    case 'low':body=rect(0,0,w,h,'#a59980',1,edge)+seq(5,i=>rect(1+i*w/5,1,w/5-2,h-3,'#c0b69e',1,stroke('#817662',1)));break;
+    case 'bldg':{
+      body=rect(0,0,w,h,'#736858',0,edge)+rect(5,5,w-10,h-10,'#a59780',0,stroke('#d5c2a4',4));
+      if(h>50)body+=rect(11,11,w-22,h-22,'#978b76',1,stroke('#615846',2))+seq(2,i=>rect(18+i*32,18,27,29,'#b3a58c',1,edge)+circle(P(31+i*32,32),10,'#5e584d')+circle(P(31+i*32,32),6,'#938b7b',stroke('#aaa08b',4,'stroke-dasharray="2 4"')))+rect(w-40,h-46,25,32,'#756955',2,edge);
+      break}
+    case 'car':body=rect(6,-3,w-12,h+6,'#2a2924',10)+rect(0,0,w,h,'#667052',10,edge)+rect(20,4,w-40,h-8,'#303d3a',7,edge)+rect(36,5,w-46,h-10,'#82876a',4,stroke('#a9ac88',2))+rect(5,6,13,h-12,'#838868',3)+rect(1,5,4,9,'#ebe4b4',1)+rect(1,h-14,4,9,'#ebe4b4',1)+rect(w-4,4,4,9,'#d1613f')+rect(w-4,h-13,4,9,'#d1613f');break;
+    case 'cont':body=rect(0,0,w,h,b.color,1,stroke('#443b2d',3))+seq(Math.floor(Math.max(w,h)/10)-1,i=>path(w>h?`M${9+i*10} 4v${h-8}`:`M4 ${9+i*10}h${w-8}`,'none',stroke('#10100e',5,'opacity=".32"')))+rect(4,4,w-8,h-8,'none',0,stroke('#f9dfba',2,'opacity=".4"'));break;
+    default:body=crate(w,h)
+  }
+  const height=k==='bldg'?12:6;
+  return group(P(x,y),rect(height,height+3,w,h,'#221807',2,'opacity=".23"')+rect(1,height,w,h,'#4d3826',2)+body)
+}
+function ground(s){
+ let html='',desert=!s.theme||['yard','desert'].includes(s.theme);
+ if(desert)html=sand(s.theme==='yard');
+ if(s.theme==='town'){
+   html=rect(0,0,1000,700,'#918573')+rect(410,0,190,700,'#817b6c')+rect(120,230,800,100,'#817b6c')+path('M505 0V700M0 278H1000','none',stroke('#ecdfbd',4,'stroke-dasharray="22 18" opacity=".58"'))+path('M404 0V224H130M606 0V216H870M130 336H404V700M870 336H606V700','none',stroke('#625f53',6,'opacity=".6"'));
+   const rn=seed(550);
+   html+=seq(130,()=>rock(135+rn()*725,rn()*680,rn()*3,rn))
+ }
+ if(s.theme==='indoor'){
+   html=rect(0,0,1000,700,'#514f46')+s.floors.map(r=>baseBox(r,'url(#tiles)')).join('');
+   if(s.balcony)html+=baseBox(s.balcony,'#d0c6ae')+path('M192 199H808','none',stroke('#4c4032',5,'stroke-dasharray="18 6"'))+rect(192,202,616,18,'#1c1a17',0,'opacity=".32"')+baseBox(s.stairs,'#948976',stroke('#5c5243',4))+seq(14,i=>rect(645,208+i*15.7,114,12,'#cec4aa',1,stroke('#817258',1)))+path('M702 302V239l-15 22m15-22 15 22','none',stroke('#564c3a',5))
+ }
+ if(s.plats)html+=rect(571,65,250,200,'#49351d',0,'opacity=".5"')+baseBox(s.plats[0],'#e5c792',stroke('#855f30',4))+line(...s.ramp,'#967342',80)+line(...s.ramp,'#d2b683',73)+line(...s.ramp,'#80633d',73,'stroke-dasharray="4 9"');
+ html+=rect(0,0,1000,700,'url(#grid)','0','opacity=".66"');
+ if(s.enemyWall){
+   const {x,y,w}=s.enemyWall;
+   html+=group(P(x,y-2),rect(4,10,w,19,'#633f21',9,'opacity=".42"')+seq(2,j=>seq(9,i=>group(P(i*30+(j?0:4),j*10),rect(0,0,30,14,j?'#a58050':'#bb9764',6,stroke('#604527',1.7))+path('M4 4Q14 1 25 4','none',stroke('#eace95',2))+path('M4 11H24','none',stroke('#856039',2)),`rotate(${(i%3-1)*4})`))))
+ }
+ html+=s.boxes.map(box).join('')+rect(0,0,1000,700,'url(#grain)',0,'style="mix-blend-mode:multiply"');
+ if(s.path)html+=`<polyline points="${points(s.path)}" fill="none" stroke="#3d2b19" stroke-opacity=".48" stroke-width="7"/><polyline points="${points(s.path)}" fill="none" stroke="#fff9df" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#tip)"/>`+circle(s.dest,14,'none',stroke('#fff9df',2.5,'stroke-dasharray="4 4"'));
+ let labels=[...s.labels,...s.boxes.filter(b=>b.name).map(b=>[b.name,b.x+b.w/2,b.y+b.h/2])];
+ if(s.id==='n5'){
+  labels.push(['楼 B',698,211]);
+  if(narrow.matches)labels.find(a=>a[0]==='楼 A')[2]=153
+ }
+ const size=narrow.matches?22:17;
+ html+=labels.map(([t,x,y])=>type(P(clamp(x,195+t.length*size/2,807-t.length*size/2),y),t,t==='大平地'?'#70502c':'#4d4332',size,`letter-spacing="1.2" style="paint-order:stroke;stroke:#e8d5af82;stroke-width:3"`)).join('');
+ if(s.pathLabel||s.path){const [t,x,y]=s.pathLabel||['转移路线',693,528];html+=type(P(x,y),t,'#fff9df',size,`style="paint-order:stroke;stroke:#544635;stroke-width:4"`)}
+ $('ground').innerHTML=html;
+}
+
+function cone(a,enemies){
+ if(!enemies.length)return '';
+ const angles=enemies.map(e=>Math.atan2(e.y-a.y,e.x-a.x)).sort((a,b)=>a-b), tau=2*Math.PI;
+ let gap=-1,start=0;
+ angles.forEach((v,i)=>{let next=angles[i+1]??angles[0]+tau;if(next-v>gap){gap=next-v;start=next}});
+ let end=start+tau-gap+.031;start-=.031;
+ const r=Math.max(...enemies.map(e=>dist(a,e)))+13;
+ const pt=t=>add(a,Math.cos(t)*r,Math.sin(t)*r), u=pt(start),v=pt(end);
+ return path(`M${a.x} ${a.y}L${u.x} ${u.y}A${r} ${r} 0 ${end-start>Math.PI?1:0} 1 ${v.x} ${v.y}Z`,'url(#sight)',stroke('#357ac1',1.8,'stroke-opacity=".85"'))
+}
+function visibility(s,smokes){
+ let g='';
+ const targets=s.path?s.protect.filter((p,i,a)=>i%Math.ceil(a.length/4)===0||i===a.length-1):s.protect;
+ const ray=(a,b,color,isEnemy)=>{
+   const h=firstHit(a,b,boxesFor(s,a),smokes);
+   const hide=h?.kind==='smoke'||(!h&&isEnemy&&hiddenBy(b,smokes));
+   const at=h?mix(a,b,h.t):b;
+   const alpha=h?.kind==='box'?.33:.85;
+   g+=line(a,hide?b:at,color,isEnemy?1.9:2.6,`opacity="${alpha}" ${hide?'stroke-dasharray="7 6"':''}`);
+   if(hide)g+=group(at,path('M-5 -5 5 5M-5 5 5 -5','none',stroke('#3e2a1c',5))+path('M-5 -5 5 5M-5 5 5 -5','none',stroke(color,3)))
+ };
+ for(const e of s.enemies){
+  for(const p of targets)ray(e,p,'#e2372b',true);
+  ray(s.t3,e,'#0864c6',false)
+ }
+ return g
+}
+function cloud(sm){
+ let rn=seed(45);
+ return group(sm,`<g opacity="${sm.alpha??.86}">`+circle(P(0,0),75,'url(#haze)')+seq(11,i=>{
+  const a=i*Math.PI*2/11,r=25+rn()*16;
+  return circle(P(r*Math.cos(a),r*Math.sin(a)),29+rn()*22,'url(#haze)')
+ })+circle(P(0,0),SMOKE_R,'none',stroke('#fff',1.8,'stroke-dasharray="6 6" opacity=".85"'))+'</g>',`scale(${sm.scale??1})`)
+}
+function iconUnit(p,color,sign,down=false){
+ const dark=down?'#471f1d':'#1b2728';
+ return group(p,circle(P(1,3),16,'#2f2016','opacity=".32"')+circle(P(0,0),15,down?'#504a43':color,stroke(dark,2.6))+circle(P(0,0),12.6,'none',stroke('#fff',1.25,'opacity=".74"'))+
+ (sign==='+'?path('M-3 -9H3V-3H9V3H3V9H-3V3H-9V-3H-3Z','#fff',stroke('#138775',.7)):sign==='x'?path('M-6 -6 6 6M-6 6 6 -6','none',stroke('#fff4dc',3)):sign?type(P(0,-.5),sign,sign==='!'?'#123354':'#0a304f',19):''))
+}
+function downUnit(p,leg){
+ return line(p,leg,'#195281',15,'stroke-linecap="round" opacity=".67"')+line(p,leg,C.blue,10,'stroke-linecap="round" opacity=".92"')+circle(p,21,'none',stroke('#d93228',2.8))+circle(p,23,'none',stroke('#ee4134',3,'class="pulse"'))+iconUnit(p,C.blue,'!')
+}
+function label(text,p,tone,sz){
+ const f=sz||(narrow.matches?21:16),w=12+Array.from(text).reduce((w,c)=>w+(c.charCodeAt(0)>255?1:.54)*f,0), h=f+9;
+ const x=clamp(p.x,(narrow.matches?194:137)+w/2,(narrow.matches?808:863)-w/2),y=clamp(p.y,(narrow.matches?48:41)+h/2,675-h/2);
+ const bg={red:'#612b21',blue:'#163e58',mint:'#113e34',fade:'#45423c',lost:'#502923'}[tone];
+ const col={red:'#fff2e2',blue:'#b7e4ff',mint:'#8bffe0',fade:'#fffcf2',lost:'#ffc2b9'}[tone];
+ return group(P(x,y),rect(-w*.5,-h*.5,w,h,bg,4,'opacity=".96"')+type(P(0,-.7),text,col,f))
+}
+function teamOffset(s,i,p,mirror){
+ if(i===1)return P(0,-38);
+ if(s.id==='n5')return P(54,38);
+ if(s.id==='n6')return P(54,23);
+ if(s.id==='n2'&&p.x<395)return P(-48,47);
+ return P(mirror?-59:59,41)
+}
+function frame(s,f,hints=false){
+ const {medic,t3,enemies,dead,team,smokes}=f, mirror=s.id==='s1m';
+ const live=enemies.filter((_,i)=>!dead[i]);
+ let svg='',tags='';
+ const origins=hints?[...s.enemies,s.t3].map((p,i)=>{
+   const friend=i===s.enemies.length;
+   return dist(p,friend?t3:enemies[i])>25?circle(p,12,friend?'#357ace':'#bd3226',stroke('#fff2d8',2,'stroke-dasharray="3 3" opacity=".62"')):''
+ }).join(''):'';
+ $('geometry').innerHTML=(!f.t3Gone?cone(t3,live):'')+(hints?visibility(s,smokes)+origins:'');
+ svg+=smokes.map(cloud).join('')+f.fx;
+ enemies.forEach((e,i)=>{
+   const out=dead[i],alpha=!out&&smokes.some(sm=>dist(e,sm)<SMOKE_R)?.55:1;
+   svg+=`<g opacity="${alpha}">`+(e.h?circle(e,23,'none',stroke('#b0211b',2.7,'stroke-dasharray="5 4"')):'')+iconUnit(e,C.red,out?'x':'',out)+'</g>';
+   const high=e.h&&s.enemies[i]?.h, origin=s.enemies[i],spec=origin&&s.elabels?.[i];
+   const moved=origin&&dist(origin,e)>8;
+   if(!moved||out||f.showMoving){
+     let pos=add(e,0,high?-41:-34),name=spec?.[0]||'敌';
+     if(moved)pos=add(e,0,-40);
+     if(spec&&!moved){
+       if(Math.abs(spec[1]-e.x)>30)pos=P(spec[1],spec[2]);
+       if(s.id==='n1'&&i===0)pos=add(e,-42,0);
+       if(s.id==='n5'&&i===0&&narrow.matches)pos=add(e,-115,-26);
+       if(s.id==='n5'&&i===1)pos=add(e,-42,0);
+       if(s.id==='n6'&&i===1&&f.recovered)name='敌 · 已恢复';
+       if(s.id==='n2'&&i===1)pos=add(e,-40,0);
+       if(s.id==='n6'&&i===0)pos=add(e,-46,0)
+     }
+     if(narrow.matches&&s.id==='n4'&&i===1)pos=add(e,44,0);
+     if(narrow.matches&&s.id==='n4'&&i===2)pos=add(e,-44,0);
+     tags+=label(out?'已倒':name,pos,out?'fade':'red');
+   }
+ });
+ if(!f.t3Gone){
+   const target=f.aim||live[1]||live[0]||add(t3,0,-1);
+   const tip=mix(t3,target,32/Math.max(1,dist(t3,target)));
+   svg+=line(t3,tip,'#102b43',9,'stroke-linecap="round"')+line(t3,tip,C.blue,4,'stroke-linecap="round"')+iconUnit(t3,C.blue,'3');
+   let pos=add(t3,mirror?-35:35,36);
+   if(s.id==='n2')pos=add(t3,92,26);
+   if(s.id==='n1')pos=add(t3,-60,38);
+   if(s.id==='n5')pos=add(t3,91,0);
+   if(s.id==='n6')pos=add(t3,74,34);
+   if(s.id==='s2'||(narrow.matches&&['s1a','s1b'].includes(s.id)))pos=add(t3,85,0);
+   if(s.id==='n4')pos=add(t3,99,0);
+   if(s.id==='n5'&&dist(t3,s.t3)>6)pos=add(t3,-99,0);
+   tags+=label('三号 · 架枪',pos,'blue')
+ }
+ team.forEach((t,i)=>{
+   if(t.carried){svg+=circle(add(medic,16,-14),10,C.blue,stroke('#223747',2));return}
+   const p=t.p;
+   svg+=t.bad?iconUnit(p,C.red,'x',true):t.legs?downUnit(p,t.legs):iconUnit(p,C.blue,'');
+   if(t.prog!==undefined){
+      const progress=clamp(t.prog);
+      svg+=circle(p,25,'none',stroke('#272822',6))+circle(p,25,'none',stroke(C.mint,5,`stroke-dasharray="${157*progress} 158" transform="rotate(-90 ${p.x} ${p.y})"`))
+   }
+   const o=teamOffset(s,i,p,mirror);
+   let pos=add(p,o.x,o.y);
+   if(s.path&&dist(p,s.revived)>5)pos=add(p,28,-40);
+   if(s.id==='n4'&&i===0&&!t.legs&&!t.bad)pos=add(p,71,-20);
+   if(s.id==='n4'&&i===1&&p.y>445)pos=add(p,0,62);
+   if(s.id==='s1b'&&dist(p,s.revived)<6)pos=add(p,74,-18);
+   if(s.id==='s1b'&&p.y>578)pos=add(p,4,-39);
+   if(s.id==='n5'&&p.y>510)pos=add(p,77,0);
+   if(s.id==='n6'&&p.y<340)pos=add(p,32,46);
+   tags+=label(t.bad?'已倒':t.name,pos,t.bad?'lost':'blue')
+ });
+ svg+=iconUnit(medic,C.mint,f.lost?'x':'+',f.lost);
+ let mp=add(medic,mirror?53:-53,40);
+ if(s.id==='n2'&&medic.x<380)mp=add(medic,65,42);
+ if(s.id==='n6')mp=add(medic,24,-40);
+ if(s.path&&dist(medic,s.medic)>5)mp=add(medic,-67,24);
+ if(s.id==='n5'&&medic.y>480)mp=add(medic,0,44);
+ if(s.id==='s1b'&&medic.y>570)mp=add(medic,-78,0);
+ tags+=label(f.lost?'你 · 已倒':'你 · 蜂医',mp,f.lost?'lost':'mint');
+ $('action').innerHTML=svg+tags+f.top;
+}
+function sceneFrame(s){
+ const team=[];
+ for(const d of [s.downed,s.downed2])if(d)team.push({p:d.torso,legs:d.legs,name:team.length?'倒地队友 2':'倒地队友'});
+ if(s.revived)team.push({p:s.revived,name:s.rlabel||'刚扶起'});
+ return {medic:s.medic, t3:s.t3, enemies:[...s.enemies,...(s.edowned||[])], dead:s.enemies.map(()=>false).concat((s.edowned||[]).map(()=>true)),smokes:[],team,fx:'',top:'',caption:''}
+}
+function arc(from,to,t){
+ const p=mix(from,to,t);p.y-=Math.min(66,dist(from,to)*.39)*4*t*(1-t);return p
+}
+function throwMark(from,to,t=1,preview=false){
+ const guide=path(`M${from.x} ${from.y}Q${(from.x+to.x)/2} ${(from.y+to.y)/2-Math.min(66,dist(from,to)*.39)*2} ${to.x} ${to.y}`,'none',stroke('#fffbea',3,'stroke-dasharray="6 5"'));
+ return guide+(preview?circle(to,SMOKE_R,'#f5fff8',stroke('#234f48',3.5,'fill-opacity=".22" stroke-dasharray="8 5"'))+circle(to,SMOKE_R-3,'none',stroke('#fff',1.5,'stroke-dasharray="8 5"'))+circle(to,5,'#fff',stroke('#205e4d',2)):group(arc(from,to,t),rect(-6,-10,12,20,'#246a58',3,stroke('#fff',2))+rect(-5,-5,10,6,C.mint),`rotate(${t*660})`))
+}
+ // 回放从当前时间重建画面，跳过、重播和减少动态效果共用相同的结局。
+function ride(points,t){
+ const lengths=points.slice(1).map((p,i)=>dist(points[i],p));
+ let left=clamp(t)*lengths.reduce((a,b)=>a+b,0);
+ for(let i=0;i<lengths.length;i++){
+  if(left<=lengths[i]&&lengths[i])return mix(points[i],points[i+1],left/lengths[i]);
+  left-=lengths[i]
+ }
+ return points[points.length-1]
+}
+function burst(s,f,a,b,t,friend=false){
+ if(t<0||!a||!b)return;
+ const hit=firstHit(a,b,boxesFor(s,a),f.smokes);
+ const end=hit?mix(a,b,hit.t):b;
+ if(dist(a,end)<4)return;
+ const c=friend?'#98edff':'#fff099';
+ const phase=t%105;
+ if(phase<58)f.fx+=circle(mix(a,end,Math.min(1,17/dist(a,end))),8,'#ffdd70','opacity=".9"');
+ for(let it=phase;it<230&&it<=t;it+=105){
+  if(it<=170){
+    const p=mix(a,end,clamp((it-16)/170)),q=mix(a,end,it/170);
+    f.fx+=line(p,q,friend?'#2879c5':'#b8541e',5)+line(p,q,c,2.8)
+  }else f.fx+=circle(end,3+((it-170)/12),c,`opacity="${(230-it)/60}"`)
+ }
+}
+function sceneIdle(s,sc,hint){
+ const f=sceneFrame(s);
+ switch(sc.overlay){
+ case 'oldsmoke':
+   f.smokes=[{...s.ideal,r:SMOKE_R,alpha:.65}];f.top=label('剩余约 5 秒',P(540,370),'fade');break;
+ case 'close':
+   f.showMoving=true;f.enemies=[P(425,390),P(645,405),s.enemies[1]];break;
+ case 'safe':
+   f.team[0].p=P(542,466);f.team[0].legs=P(569,465);f.medic=P(501,476);break;
+ case 'suppress':
+   f.enemies.forEach((e,i)=>burst(s,f,e,P(501+35*i,440),548+i*33));break;
+ }
+ frame(s,f,hint)
+}
+function revive(t,p){
+ t.prog=p;
+ if(p>=1){delete t.legs;delete t.prog;t.name='已扶起'}
+}
+function spread(f,p,age,from){
+ if(!p||age<0)return;
+ if(age<450)f.top+=throwMark(from,p,age/450);
+ else{
+   const u=clamp((age-450)/800);
+   f.smokes.push({...p,scale:.25+.75*(1-(1-u)**2),alpha:.86*u})
+ }
+}
+function impact(f,from,p,t){
+ if(t<0)return;
+ if(t<520)f.top+=circle(arc(from,p,t/520),7,'#373328',stroke('#ffe4a2',2));
+ else if(t<960){
+  const u=(t-520)/440;
+  f.top+=circle(p,15+u*68,'#ffc560',stroke('#f45b31',7,`opacity="${1-u}"`))+circle(p,15+u*42,'#fff6cc',`opacity="${1-u}"`)
+ }
+}
+function makeReplay(s,sm,result,option){
+ const issue=result.issues[0];
+ const kind=option?(option.play||(option.ok?'carry':'stay')):(issue||(s.path?'move':'assist'));
+ const opening=result.ok&&!!s.follow&&!option;
+ const pre=option?0:sm?1250:0;
+ const run=opening?0:kind==='two_ok'?5550:kind==='ret_ok'||kind==='push_ok'?4400:kind==='carry'?4050:3550;
+ const dur=pre+run;
+ const routes=s.squadRoutes?lanes(s.squadRoutes):s.lanes;
+ const lead=s.pushLane??0;
+ const hitPoint=s.path&&s.pathPts.find(p=>canHit(s,p,sm?[sm]:[]));
+ const stopAt=hitPoint?s.pathPts.indexOf(hitPoint):-1;
+ function render(ms){
+   const t=ms-pre, u=clamp(t/run||0);
+   const f=sceneFrame(s),[one,two]=f.team;
+   spread(f,sm,option?1250:ms,s.medic);
+   if(t<0||opening){f.caption=ms<450?'投掷中':'烟雾展开';return f}
+   const span=(start,end)=>clamp((t-start)/(end-start));
+   const at=(ps,start,end)=>ride(ps,span(start,end));
+   const suppress=(until=run-300,target=sm||one.p)=>{
+     if(t<until)s.enemies.forEach((e,i)=>burst(s,f,e,target,t-i*100))
+   };
+   const guard=(e,start=0,end=run-250,origin=f.t3)=>{
+     if(t>start&&t<end){if(origin===f.t3)f.aim=e;burst(s,f,origin,e,t-start,true)}
+   };
+   function lose(both=true){one.bad=true;f.lost=both}
+   function routeFailure(){
+     const pts=stopAt<0?s.path:s.pathPts.slice(0,stopAt+1);
+     const p=at([s.revived,...pts],200,2050);
+     one.p=p;
+     f.medic=at([s.medic,...pts],610,2690);
+     const shooter=s.enemies.find(e=>sees(e,p,boxesFor(s,e),f.smokes))||s.enemies[0];
+     if(t<2550)burst(s,f,shooter,p,t-1800);
+     if(t>=2050)one.bad=true;
+     f.caption=t<2050?'队友沿路线移动':'队友在暴露点倒下'
+   }
+   if(s.path&&issue&&hitPoint){
+     routeFailure();
+     if(issue==='ally')guard(result.allyBlocked[0],0,1800);
+     return f
+   }
+   switch(kind){
+   case 'ally':case 'cover':{
+     const all=kind==='ally';
+     let best=lead,near=Infinity;
+     if(!all)s.lanePts.forEach((ps,i)=>ps.forEach(p=>{if(dist(p,sm)<near){near=dist(p,sm);best=i}}));
+     if(!all&&s.id==='n3')best=[0,2,1][best];
+     if(all)guard(result.allyBlocked[0],0,1980);
+     for(let i=0;i<s.enemies.length;i++){
+       if(!all&&i!==best)continue;
+       const route=routes[i]||[s.enemies[i]];
+       const last=route[route.length-1],goal=s.squadRoutes||dist(last,s.medic)<100?last:mix(s.medic,last,.54);
+       const p=at([s.enemies[i],...route,goal],i*95,2120+i*95);
+       f.enemies[i]=p;
+       if(t<2990)burst(s,f,p,i%2?one.p:f.medic,t-2130-i*90)
+     }
+     if(t>=2800)lose();
+     f.caption=all?'三号被烟挡住，敌方小队趁机压了上来':'敌人借着烟摸到了你身边';break
+   }
+   case 'exposed':{
+     const p=result.vis[0]||one.p;
+     if(t<2400)s.enemies.forEach(e=>{if(sees(e,p,boxesFor(s,e),f.smokes))burst(s,f,e,p,t)});
+     if(t>1780)lose(false);
+     f.caption=t<=1780?'救人点仍然暴露':'倒地队友还露着，被补掉了';break
+   }
+   case 'assist':{
+     const route=routes[lead], pos=ride([s.enemies[lead],...route],span(0,2120)*.65);
+     f.enemies[lead]=pos;
+     f.dead[lead]=t>=2120;
+     guard(pos,630,2120);
+     if(t<2060)burst(s,f,pos,sm,t);
+     s.enemies.forEach((e,i)=>{if(i!==lead&&t<2800)burst(s,f,e,sm,t-i*83)});
+     revive(one,span(240,3020));f.caption=t<2120?'烟雾已展开，正在扶人':t<3020?'三号拦住了前压的敌人':'队友已扶起';break
+   }
+   case 'move':{
+     suppress(2600);guard(s.enemies[0],0,2380);
+     one.p=at([s.revived,...s.path],50,2530);
+     f.medic=at([s.medic,...s.path.slice(0,-1),add(s.dest,-34,0)],520,2980);
+     f.caption=t<2980?'队友正在穿过烟雾':'两人都到了矮墙后';break
+   }
+   case 'stay':case 'carry':{
+     const back=kind==='carry', end=s.runTo.at(-1);
+     f.medic=at(s.runTo,0,1000);
+     suppress(2350);
+     if(back){
+       if(t>1000){f.medic=at([end,...s.runTo.slice().reverse(),s.id==='n2'?add(s.dropAt.torso,36,0):s.medic],1000,2180);one.carried=t<2180}
+       if(t>=2180){one.p=s.dropAt.torso;one.legs=s.dropAt.legs;revive(one,span(2180,3620))}
+       f.caption=t<1000?'正在接近队友':t<2180?'背起队友，返回掩体':t<3620?'正在扶人':s.carryToast||'队友已在掩体后站起来'
+     }else{
+       if(t>=1000)revive(one,span(1000,3630));
+       impact(f,s.enemies[0],one.p,t-1740);
+       if(t>=2260)lose();
+       f.caption=t<1000?'进入烟雾':t<2260?'正在原地扶人':'两人都在烟中倒下'
+     }break
+   }
+   case 'two_ok':{
+     revive(one,span(0,1040));
+     guard(s.enemies[0],1040,3650,one.p);
+     const far={...s.downed2.torso,r:SMOKE_R};
+     spread(f,far,t-1040,s.medic);
+     const go=[s.medic,P(524,514),P(514,384),P(515,352)];
+     if(t>=2290)f.medic=t<3210?at(go,2290,3210):at(go.slice().reverse(),3210,4270);
+     two.carried=t>=3210&&t<4270;
+     if(t>=4270){two.p=P(491,557);two.legs=P(518,576);revive(two,span(4270,5270))}
+     f.caption=t<1040?'正在扶起近处队友':t<2290?'队友接应，第二颗烟展开':t<3210?'进入过道':t<4270?'把第二名队友背回来':t<5270?'正在扶人':'两名队友都已站起来';break
+   }
+   case 'two_rush':case 'two_mid':{
+     const mid=kind==='two_mid';
+     if(mid)f.smokes=[{...mix(one.p,two.p,.5),r:SMOKE_R}];
+     f.medic=at([s.medic,P(504,507),add(two.p,10,28)],0,2130);
+     if(t<2450)burst(s,f,s.enemies[0],f.medic,t-800);
+     f.lost=t>2000;f.caption=t<2000?'进入过道':'蜂医在过道里倒下';break
+   }
+   case 'ret_ok':case 'ret_t3':case 'ret_all':{
+     const ok=kind==='ret_ok',all=kind==='ret_all';
+     const walk=(from,d,start)=>at([from,...s.path.slice(0,-1),add(s.dest,d,0)],start,start+1870);
+     if(ok){
+       one.p=walk(s.revived,76,0);f.medic=walk(s.medic,37,660);f.t3=walk(s.t3,0,2180);
+       guard(s.enemies[1],0,2130);guard(s.enemies[1],2500,4060,one.p);suppress(2400);
+       f.caption=t<660?'残血队友先撤':t<2180?'蜂医跟上，三号留守':t<4050?'三号最后撤离':'全员已到达墙后'
+     }else if(all){
+       one.p=walk(s.revived,71,0);f.medic=walk(s.medic,38,0);f.t3=walk(s.t3,0,0);
+       impact(f,s.enemies[1],sm,t-290);
+       if(t>850){one.p=add(sm,22,0);f.medic=add(sm,-15,0);f.t3=add(sm,55,0);lose()}
+       f.caption=t<850?'三人同时撤退':'队友在烟中倒下'
+     }else{
+       f.t3=walk(s.t3,0,0);one.p=mix(s.revived,s.path[0],span(540,1290));
+       if(t<1680)burst(s,f,s.enemies[0],one.p,t-610);
+       one.bad=t>1260;f.caption=t<1260?'三号先行撤退':'残血队友被楼顶的敌人打倒'
+     }break
+   }
+   case 'push_ok':{
+     const course=[s.medic,P(284,477),...s.path.slice(1),P(573,225)];
+     f.medic=at(course,0,3090);
+     one.p=at([s.revived,...course, P(598,243)],310,3520);
+     guard(s.enemies[1],0,1510);f.dead[1]=t>1510;
+     guard(s.enemies[0],3070,3840,f.medic);f.dead[0]=t>3840;
+     f.caption=t<1510?'两人开始移动':t<3050?'穿过烟雾，登上坡道':t<3840?'抵达高台':'对面已全部倒下';break
+   }
+   case 'push_wait':{
+     f.smokes[0].alpha=.86*(1-span(180,2380));f.dead[2]=t<2340;
+     if(t>=2160)f.recovered=true;
+     f.caption=t<2100?'烟雾逐渐散去':'对面已恢复，时机错过了';break
+   }
+   }
+   return f
+ }
+ return {dur,render,opening}
+}
+
+const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+const button=(id,text,ico='',primary=false)=>`<button data-do="${id}" class="${primary?'primary':''}">${ico?icon(ico):''}${text}</button>`;
+const key='medic_smoke.v1.first';
+const scores=Object.create(null);
+let saved=true;
+try{
+ const previous=JSON.parse(localStorage.getItem(key)||'{}');
+ for(const s of SCENES)if(typeof previous?.[s.id]==='boolean')scores[s.id]=previous[s.id]
+}catch{saved=false}
+let idx=0,sc,s,phase,hint=false,target=null,sm=null,result=null,pick=null,raf=0,finish=null,example=false,wide=false,keyboard=false;
+const total=()=>Object.values(scores).filter(Boolean).length;
+const mobile=()=>matchMedia('(max-width:900px)').matches;
+function updateScore(){
+ $('score').textContent=total();
+ for(const [i,el] of Array.from($('tabs').children).entries()){
+   const item=SCENES[i],score=scores[item.id];
+   if(idx===i)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');
+   el.querySelector('i').className='dot'+(score===undefined?'':score?' good':' bad');
+   el.setAttribute('aria-label',item.tag+'，'+(score===undefined?'未作答':score?'首次答对':'首次答错'))
+ }
+}
+function record(ok){
+ if(sc.id in scores||example)return;
+ scores[sc.id]=ok;
+ try{localStorage.setItem(key,JSON.stringify(scores))}catch{saved=false}
+ updateScore()
+}
+function moveTabs(){
+ const a=$('tabs');
+ $('prevTabs').disabled=a.scrollLeft<1;
+ $('nextTabs').disabled=a.scrollLeft+a.clientWidth>=a.scrollWidth-2
+}
+function centerTab(){
+ const a=$('tabs'),el=a.children[idx];
+ const dx=el.getBoundingClientRect().left-a.getBoundingClientRect().left;
+ if(dx<0||dx+el.offsetWidth>a.clientWidth)a.scrollLeft+=dx+(el.offsetWidth-a.clientWidth)/2;
+ moveTabs()
+}
+$('tabs').innerHTML=SCENES.map((q,i)=>`<button data-idx="${i}"><i class="dot"></i>${q.tag}</button>`).join('');
+$('tabs').onclick=e=>{const btn=e.target.closest('button');if(btn)select(Number(btn.dataset.idx),true)};
+$('tabs').onscroll=moveTabs;
+for(const [id,d] of [['prevTabs',-1],['nextTabs',1]])$(id).onclick=()=>$('tabs').scrollBy({left:d*$('tabs').clientWidth*.75,behavior:reduced.matches?'instant':'smooth'});
+$('tabs').onwheel=e=>{
+ const a=$('tabs');
+ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&((e.deltaY>0&&!$('nextTabs').disabled)||(e.deltaY<0&&!$('prevTabs').disabled))){e.preventDefault();a.scrollLeft+=e.deltaY}
+};
+function highlight(t){
+ return t.replace(/敌方小队|敌人|倒地队友|队友|三号(?:队友)?|你（蜂医）|蜂医/g,z=>`<span class="${z.startsWith('敌')?'foe':z.includes('蜂医')?'mint':'ally'}">${z}</span>`)
+}
+function topic(){
+ const choice=sc.kind==='choice',part=sc.follow?(pick||phase==='follow'?2:1):0;
+ $('topic').innerHTML=`<div class="eyebrow">${icon(choice?'timer':'focus')}<span>第 <span class="num">${String(idx+1).padStart(2,0)}</span> 题</span><i class="sep"></i>${choice?'时机选择':'落点判断'}${part?'<span class="stage">步骤 '+part+' / 2</span>':''}</div><h2>${sc.title}</h2>`
+}
+function choices(options){
+ return `<div class="choices">${options.map((o,i)=>`<button data-choice="${i}"><b>${String.fromCharCode(65+i)}</b>${o.t}</button>`).join('')}</div>`
+}
+function askPanel(){
+ const brief=`<div><h3 class="briefTitle">${icon('brief')}局势简报</h3><ul class="brief">${sc.brief.map(t=>'<li>'+highlight(t)+'</li>').join('')}</ul></div>`;
+ const art=`<svg class="cueArt" viewBox="0 0 140 110" aria-hidden="true"><g stroke="#55d4b0" fill="none"><g transform="translate(80 68) scale(1 .48)"><circle r="23" stroke-width="2.5"/><circle r="43" stroke-width="2" stroke-dasharray="4 5"/><circle r="62" opacity=".55"/><path d="M0-72v37M0 72V35M-72 0h37m70 0h37" stroke-width="2"/></g><path d="M5 18Q58 -11 80 68" stroke-dasharray="5 5" stroke-width="2.2"/><circle cx="80" cy="68" r="4" fill="#5afbd1"/></g></svg>`;
+ const question=s.ask.startsWith('第一步')?s.ask.slice(4):s.ask;
+ const instruction=question.startsWith('点击地图')?'点击地图投掷烟雾弹':question;
+ const cue=`<div class="cue">${art}<div>${icon('mouse')}${instruction}</div><p>${matchMedia('(pointer:coarse)').matches?'轻触落点即可投掷，随后观看回放。':'移动鼠标预览落点，点击投掷。'}</p>${s.allowNone?button('none',s.allowNone):''}</div>`;
+ $('content').innerHTML=brief+(sc.kind==='choice'?choices(sc.options):cue)
+}
+function infoBars(){
+ const flags=result.issues;
+ const row=(key,title,yes,no)=>{
+   let fail=flags.includes(key);
+   return `<div class="indicator"><span>${title}</span><b class="${fail?'fail':'mint'}">${icon(fail?'close':'check')}${fail?no:yes}</b></div>`
+ };
+ return '<div class="indicators">'+row('exposed',s.path?(s.pathLabel?.[0]||'转移路线'):'救人点','罩住了','暴露')+row('ally','三号枪线','通畅','被挡')+row('cover','敌人前压路线','在三号眼里','被烟遮住')+'</div>'
+}
+function actions(ok,choice=false){
+ let buttons=button('retry',choice?'重新作答':'再扔一次','reset');
+ if(!ok&&!choice&&!example)buttons+=button('answer','看正确答案');
+ const done=Object.keys(scores).length===SCENES.length;
+ buttons+=button('next',idx===SCENES.length-1?(done?'查看成绩':'继续训练'):'下一题','',true);
+ return `<div class="actions">${buttons}</div>${saved?'':'<p class="sub">浏览器禁止存储，本次成绩只保留到关闭页面。</p>'}`
+}
+function verdict(ok,title){
+ return `<div class="resultTitle ${ok?'':'fail'}">${icon(ok?'check':'close')}<b>${title}</b>${sc.id in scores?'<small>首次作答'+(scores[sc.id]?'正确':'错误')+'</small>':''}</div>`
+}
+function rightChoices(options){
+ return `<div class="resultText"><p class="mint">正确选项</p><ul class="correctList">${options.filter(o=>o.ok).map(o=>`<li>${icon('check')}${o.t}</li>`).join('')}</ul></div>`
+}
+function choiceResult(){
+ phase='done';record(pick.ok);
+ $('content').innerHTML=verdict(pick.ok,pick.ok?'对':'不对')+`<div class="resultText"><p class="sub">你选择了「${pick.t}」</p><p>${pick.why}</p></div>`+(!pick.ok||sc.options.filter(o=>o.ok).length>1?rightChoices(sc.options):'')+actions(pick.ok,true);
+ showPanel()
+}
+function resultPanel(){
+ phase='done';
+ const ok=result.ok&&(!pick||pick.ok);
+ const title=example?'正确答案':pick?(ok?'对':'不对'):ok?'封对了':'这颗烟有问题';
+ let reason=pick?pick.why:result.ok?s.msgs.ok:(!sm&&s.msgs.none)||s.msgs[result.issues[0]];
+ if(example&&s.follow)reason=s.msgs.ok+'<p class="mint">第二步</p>'+pick.t+'。'+pick.why;
+ const extra=result.issues.slice(1).map(key=>`<p class="explain">另外：${s.msgs[key]}</p>`).join('');
+ $('content').innerHTML=verdict(ok,title)+`<div class="resultText">${reason}${extra}</div>`+infoBars()+actions(ok);
+ showPanel()
+}
+function showPanel(){
+ if(mobile()&&$('panel').getBoundingClientRect().bottom>innerHeight+4){
+   const y=Math.max(0,Math.min($('panel').getBoundingClientRect().top-18,$('panel').getBoundingClientRect().bottom-innerHeight+20));
+   if(y>0)window.scrollBy({top:y,behavior:reduced.matches?'instant':'smooth'})
+ }
+ if(keyboard)$('content').querySelector('button')?.focus({preventScroll:true})
+}
+function pinBoard(){
+ if($('board').getBoundingClientRect().top<0||$('board').getBoundingClientRect().bottom>innerHeight)$('board').scrollIntoView({block:'start',behavior:'instant'})
+}
+function enlarge(val){
+ wide=val;
+ $('board').classList.toggle('large',val);
+ const el=$('expandMap');
+ el.innerHTML=icon(val?'close':'expand');el.title=val?'退出放大':'放大地图';el.setAttribute('aria-label',el.title);
+ $('panel').inert=val;
+ if(val)field.focus({preventScroll:true})
+}
+$('expandMap').onclick=()=>enlarge(!wide);
+function toast(t){
+ $('toast').hidden=!t;
+ if($('toast').textContent!==t)$('toast').textContent=t
+}
+function clearPlay(){
+ cancelAnimationFrame(raf);finish=null;
+ $('preview').innerHTML='';$('timeline').hidden=true;toast('');
+}
+function select(n,focusMap=false){
+ clearPlay();enlarge(false);
+ idx=n;sc=SCENES[n];s=sc.kind==='choice'?SCENES.find(v=>v.id===sc.base):sc;
+ phase=sc.kind==='choice'?'choice':'aim';target=sm=result=pick=null;example=false;keyboard=false;
+ $('area').textContent=({town:'房区',indoor:'室内',yard:'集装箱区'})[s.theme]||(s.plats?'沙地高台':'沙地');
+ field.classList.toggle('aim',phase==='aim');
+ field.setAttribute('aria-label',phase==='aim'?'点击地图投掷，或用方向键调整位置，回车确认':'时机题地图，选择下方或右侧选项');
+ field.tabIndex=phase==='aim'?0:-1;
+ $('hint').hidden=phase!=='aim';
+ updateScore();centerTab();topic();askPanel();
+ drawBase();sceneIdle(s,sc,hint&&phase==='aim');
+ if(focusMap){
+    if($('board').getBoundingClientRect().top<0)window.scrollTo({top:0,behavior:'instant'});
+    if(phase==='aim')field.focus({preventScroll:true})
+ }
+}
+function drawBase(){
+ field.setAttribute('viewBox',narrow.matches?'188 44 626 640':'130 36 740 650');
+ ground(s)
+}
+function drawAim(){
+ $('preview').innerHTML=target?throwMark(s.medic,target,1,true):'';
+ $('geometry').innerHTML=cone(s.t3,s.enemies)+(hint?visibility(s,target?[target]:[]):'')
+}
+function aim(point){
+ target={...fixInside(s,clampThrow(s.medic,point)),r:SMOKE_R};
+ drawAim()
+}
+function throwAt(p){
+ if(phase!=='aim')return;
+ sm=p;result=evaluate(s,sm);
+ if(!s.follow||!result.ok)record(result.ok);
+ play()
+}
+function play(){
+ clearPlay();enlarge(false);phase='movie';topic();
+ $('hint').hidden=true;field.classList.remove('aim');
+ const track=makeReplay(s,sm,result,pick);
+ $('content').innerHTML=`<div class="replayHeader">${icon('play')}${example?'正确答案演示':'战斗回放'}</div><p class="resultText" id="narration"></p><div class="actions">${button('skip','跳过回放')}</div>`;
+ $('timeline').hidden=false;
+ pinBoard();
+ const show=(ms,end)=>{
+   const f=track.render(ms);
+   frame(s,f,end&&!track.opening);
+   $('timeline').firstElementChild.style.transform='scaleX('+ms/track.dur+')';
+   if(!end){
+     toast(f.caption);
+     if($('narration').textContent!==f.caption)$('narration').textContent=f.caption;
+   }
+ };
+ finish=()=>{
+   clearPlay();enlarge(false);show(track.dur,true);
+   if(track.opening){
+     phase='follow';topic();
+     $('content').innerHTML=`<div class="resultTitle">${icon('check')}<b>封对了</b></div><div class="choiceText">${s.follow.ask}</div>${choices(s.follow.options)}`;
+     showPanel()
+   }else resultPanel()
+ };
+ if(reduced.matches){finish();return}
+ const start=performance.now();let last=-60;
+ const step=now=>{
+  const ms=Math.max(0,now-start);
+  if(ms>=track.dur){finish();return}
+  if(ms-last>=1000/36){last=ms;show(ms,false)}
+  raf=requestAnimationFrame(step)
+ };
+ step(start)
+}
+function pointAt(e){
+ const pt=field.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ const {x,y}=pt.matrixTransform(field.getScreenCTM().inverse()),v=field.viewBox.baseVal;
+ if(x<v.x||x>v.x+v.width||y<v.y||y>v.y+v.height)return null;
+ return P(x,y)
+}
+field.onpointermove=e=>{
+ if(phase!=='aim'||e.pointerType==='touch')return;
+ const pt=pointAt(e);if(pt){keyboard=false;aim(pt)}
+};
+field.onpointerleave=()=>{if(phase==='aim'&&!keyboard){target=null;drawAim()}};
+field.onclick=e=>{
+ if(phase!=='aim')return;
+ const pt=pointAt(e);if(!pt)return;
+ keyboard=false;aim(pt);throwAt(target)
+};
+field.onkeydown=e=>{
+ if(phase!=='aim')return;
+ const dirs={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ const d=dirs[e.key],step=e.shiftKey?25:8;
+ if(d){
+  e.preventDefault();keyboard=true;
+  const v=field.viewBox.baseVal,p=add(target||s.medic,d[0]*step,d[1]*step);
+  aim(P(clamp(p.x,v.x+2,v.x+v.width-2),clamp(p.y,v.y+2,v.y+v.height-2)))
+ }else if(e.key==='Enter'||e.key===' '){
+  e.preventDefault();keyboard=true;if(!target)aim(s.medic);throwAt(target)
+ }
+};
+$('hint').onclick=()=>{hint=!hint;$('hint').setAttribute('aria-checked',hint);drawAim()};
+function dialog(content){
+ $('dialogText').innerHTML=content;
+ if(!$('modal').open)$('modal').showModal()
+}
+$('guide').onclick=()=>dialog(`<h2>训练说明</h2><p>10 道地图落点题和 4 道时机选择题。可按顺序练习，也可以滑动上方题目栏直接选题。</p><p>移动鼠标预览范围，点击或轻触地图投掷。键盘可用方向键调整落点，按住 Shift 加快，按回车投掷。</p><p>打开“显示视线提示”可查看视线变化。虚线与叉号表示烟雾遮挡。地图上的红色虚线圈表示高处的敌人。</p><p>只记录首次作答。两步题需要两步都对，重练不会改变首答成绩。成绩保存在此浏览器。</p><p><i class="dot"></i> 未作答　<i class="dot good"></i> 答对　<i class="dot bad"></i> 答错</p><div class="actions">${button('rules','查看封烟十二条','book')}${button('dismiss','继续训练','',true)}</div>`);
+$('resetScore').onclick=()=>dialog(`<h2>重置首答记录？</h2><p>这将清空本浏览器中的首答记录，并回到第一题。</p><div class="actions">${button('dismiss','取消')}${button('clear','确认重置','',true)}</div>`);
+$('modal').querySelector('.x').onclick=()=>$('modal').close();
+function next(){
+ if(idx<SCENES.length-1){select(idx+1,true);return}
+ const todo=SCENES.findIndex(q=>!(q.id in scores)),wrong=SCENES.findIndex(q=>scores[q.id]===false);
+ if(todo!==-1){select(todo,true);return}
+ dialog(`<h2>训练完成</h2><p>首次作答正确 <strong class="mint">${total()} / 14</strong>。${wrong===-1?'全部答对了！':'红点标出了首次答错的题目。'}</p><div class="actions">${button('dismiss','关闭')}${button('review',wrong===-1?'回到第一题':'复习错题','reset',true)}</div>`)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-choice')&&(phase==='choice'||phase==='follow')){
+   keyboard=e.detail===0;
+   pick=(phase==='choice'?sc:s.follow).options[Number(b.dataset.choice)];
+   if(phase==='choice')choiceResult();else{record(pick.ok);play()}
+   return
+ }
+ switch(b.dataset.do){
+  case 'retry':select(idx,true);break;
+  case 'next':next();break;
+  case 'none':throwAt(null);break;
+  case 'skip':finish?.();break;
+  case 'answer':
+   example=true;sm={...s.ideal,r:SMOKE_R};result=evaluate(s,sm);pick=s.follow?.options.find(o=>o.ok)||null;play();break;
+  case 'dismiss':$('modal').close();break;
+  case 'rules':$('modal').close();$('rules').scrollIntoView();break;
+  case 'review':$('modal').close();select(Math.max(0,SCENES.findIndex(q=>!scores[q.id])),true);break;
+  case 'clear':
+    $('modal').close();for(const id of Object.keys(scores))delete scores[id];
+    try{localStorage.removeItem(key)}catch{saved=false}
+    select(0,true);break
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&wide)enlarge(false);
+ if(e.key==='Escape'&&phase==='movie')finish?.()
+});
+reduced.onchange=()=>{if(reduced.matches)finish?.()};
+window.onresize=()=>{moveTabs();centerTab()};
+narrow.onchange=()=>{
+ drawBase();
+ if(phase==='choice'||phase==='aim'){sceneIdle(s,sc,false);if(phase==='aim')drawAim()}
+ else if(phase==='follow'||(phase==='done'&&result)){
+   const tr=makeReplay(s,sm,result,pick);frame(s,tr.render(tr.dur),phase==='done')
+ }else if(phase==='done')sceneIdle(s,sc,false)
+};
+select(0);
+
+</script>
+</body></html>
+
